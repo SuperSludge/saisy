@@ -12,7 +12,7 @@
   "notes": [
     "Season coverage: 2026-11-27 through 2027-04-11, based on the official Silvretta Montafon winter 2026/27 season dates.",
     "Only explicitly observed date-specific shop calendar amounts are populated. Null means unavailable/unverified, not zero; no prices have been extrapolated.",
-    "The day-ticket prices from 2026-12-19 through 2027-04-11 were transcribed from the shop calendar supplied by the user, observed on 2026-12-18. 2027-01-16 was shown without a price and remains null.",
+    "The user supplied the day-ticket price for 2027-01-16 as EUR 64.00; this value is user-provided, not independently verified from the shop calendar.",
     "Earlier day-ticket values for 2026-12-13 through 2026-12-18 are retained from the previous official-shop calendar observation; they are not historical proof of the price actually paid on those dates.",
     "Afternoon ticket from 11:30: previously retrieved official calendar values are available from 2026-12-18 through 2027-01-10.",
     "Afternoon ticket from 12:30: previously retrieved official calendar values are available from 2026-12-14 through 2027-01-10.",
@@ -373,7 +373,7 @@
     },
     {
       "date": "2027-01-16",
-      "dayTicket": null,
+      "dayTicket": 64,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
