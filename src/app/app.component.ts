@@ -286,7 +286,7 @@ export class AppComponent {
         if (typeof payload.html !== 'string') throw new Error('Das Backend hat keine HTML-Seite zurückgegeben.');
         this.status = `Backend erreichbar · Axess HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
         this.details = `${payload.contentType ?? 'Content-Type unbekannt'} · ${payload.html.length.toLocaleString()} Zeichen HTML`;
-        this.response = payload.html.slice(0, 5000) + (payload.html.length > 5000 ? '\\n\\n… Ausgabe gekürzt …' : '');
+        this.response = payload.html.slice(0, 5000) + (payload.html.length > 5000 ? ' [Ausgabe gekürzt]' : '');
       }
     } catch (error) {
       this.status = 'Fehler beim Abruf';
