@@ -1,0 +1,6 @@
+name = "saisy-axess-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-12-18"
+
+[vars]
+FRONTEND_ORIGIN = "https://supersludge.github.io"
