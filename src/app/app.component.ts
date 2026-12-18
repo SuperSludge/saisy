@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import type { LiftRide, SkiAreaVisit, SkiDay } from '../core/models/lift-ride';
 import { SkiTariffService } from '../core/pricing/ski-tariff.service';
+import { SkiAreaResolver } from '../core/axess/ski-area-resolver';
 import type { SkiAreaVisitResult, SkiDayResult } from '../core/pricing/ski-area-tariff-calculator';
 
 interface AxessDay extends SkiDay {
@@ -109,7 +110,10 @@ export class AppComponent {
   details = '';
   response = '';
 
-  constructor(private readonly tariffService: SkiTariffService) {
+  constructor(
+    private readonly tariffService: SkiTariffService,
+    private readonly skiAreaResolver: SkiAreaResolver = new SkiAreaResolver()
+  ) {
     try {
       this.wtpCombined = localStorage.getItem(this.wtpStorageKey) ?? '';
     } catch {
@@ -125,20 +129,11 @@ export class AppComponent {
     } catch { /* Browser storage may be unavailable. */ }
   }
 
-  /**
-   * The current Axess history endpoint is shared, but SM lift IDs carry the
-   * "SM-" prefix. Keep unknown/non-SM records in the existing Golm bucket
-   * rather than accidentally pricing them with the Silvretta Montafon rules.
-   */
-  private skiAreaIdForRide(ride: LiftRide): string {
-    return ride.liftId?.startsWith('SM-') ? 'silvretta-montafon' : 'golm';
-  }
-
   private visitsFor(day: AxessDay): SkiAreaVisit[] {
     const grouped = new Map<string, LiftRide[]>();
     for (const visit of day.visits) {
       for (const ride of visit.rides) {
-        const skiAreaId = this.skiAreaIdForRide(ride);
+        const skiAreaId = this.skiAreaResolver.resolve(ride.liftId) ?? 'unknown';
         const rides = grouped.get(skiAreaId) ?? [];
         rides.push(ride);
         grouped.set(skiAreaId, rides);
@@ -169,7 +164,10 @@ export class AppComponent {
   areaName(skiAreaId: string): string {
     switch (skiAreaId) {
       case 'silvretta-montafon': return 'Silvretta Montafon';
-      case 'golm': return 'Golm (Zuordnung noch nicht spezifisch geprüft)';
+      case 'golm': return 'Golm';
+      case 'brandnertal': return 'Brandnertal';
+      case 'muttersberg': return 'Muttersberg';
+      case 'unknown': return 'Unbekanntes Skigebiet';
       default: return skiAreaId;
     }
   }
