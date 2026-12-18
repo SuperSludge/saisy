@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import type { SkiDay } from '../models/lift-ride';
-import { cheapestVisitPrice } from './price-calculator';
 import { SKI_AREA_TARIFF_CALCULATORS, type SkiDayResult, type SkiAreaVisitResult } from './ski-area-tariff-calculator';
 
 @Injectable({ providedIn: 'root' })
@@ -16,16 +15,15 @@ export class SkiTariffService {
       if (!calculator) {
         return { skiAreaId: visit.skiAreaId, supported: false, quotes: [], cheapest: null };
       }
-
-      const result = calculator.calculate(day.date, visit);
-      return { ...result, cheapest: result.cheapest ?? cheapestVisitPrice(result.quotes) };
+      return calculator.calculate(day.date, visit);
     });
 
     const canTotal = visits.every(visit => visit.supported && visit.cheapest !== null);
-    const totalPrice = canTotal
-      ? visits.reduce((sum, visit) => sum + visit.cheapest!.totalPrice, 0)
-      : null;
-
-    return { date: day.date, visits, totalPrice, currency: 'EUR' };
+    return {
+      date: day.date,
+      visits,
+      totalPrice: canTotal ? visits.reduce((sum, visit) => sum + visit.cheapest!.totalPrice, 0) : null,
+      currency: 'EUR'
+    };
   }
 }
