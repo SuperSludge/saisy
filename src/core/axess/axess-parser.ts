@@ -1,4 +1,4 @@
-import type { LiftRide, SkiDay } from '../models/lift-ride';
+import type { LiftRide, SkiDay, SkiAreaVisit } from '../models/lift-ride';
 
 export interface AxessOverviewRecord {
   readonly date: string;
@@ -125,10 +125,11 @@ export function parseDayDetails(html: string, expectedDate: string): readonly Li
   return rides;
 }
 
-export function toSkiDay(date: string, rides: readonly LiftRide[]): SkiDay {
-  return {
-    date,
+export function toSkiDay(date: string, rides: readonly LiftRide[], skiAreaId = 'golm'): SkiDay {
+  const visit: SkiAreaVisit = {
+    skiAreaId,
     rides,
     totalVerticalMetres: rides.reduce((sum, ride) => sum + (ride.verticalMetres ?? 0), 0)
   };
+  return { date, visits: [visit] };
 }
