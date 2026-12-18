@@ -30,7 +30,7 @@ const areas: readonly WildPassAreaCatalog[] = [
     name: 'Silvretta Montafon',
     note: 'Tages- und Stundenkarten sind dynamisch. Der Webshop zeigt einen datumsabhängigen Preis; ein „ab“-Preis ist kein belastbarer Tagespreis.',
     tickets: [
-      { id: 'day', label: '1-Tageskarte', kind: 'day', price: null, status: 'dynamic', sourceUrl: 'https://www.silvretta-montafon.at/de/shop/1-tag-silvretta-montafon_t_633722', note: 'Offizieller Webshop: ab € 59,00; konkreter Preis abhängig vom Skitag und Buchungszeitpunkt.' },
+      { id: 'day', label: '1-Tageskarte', kind: 'day', price: null, status: 'dynamic', sourceUrl: 'https://www.silvretta-montafon.at/de/shop/tickets', note: 'Offizieller Shop: 1-Tageskarte ab € 64,00; konkrete Tagespreise variieren nach Datum und Buchungszeitpunkt. Stundenkarte ab € 70,50; Nachmittagskarten ab € 58,00 bzw. € 43,00.' },
       { id: 'hourly', label: 'Stundenkarte', kind: 'hourly', price: null, status: 'dynamic', sourceUrl: 'https://www.silvretta-montafon.at/de/shop/stundenkarte_t_29219', note: 'Offizieller Webshop: ab € 65,00; kein fixer Preis.' }
     ]
   },
@@ -49,7 +49,7 @@ const areas: readonly WildPassAreaCatalog[] = [
     name: 'Gargellen',
     note: 'Tageskarten und Stundenkarte sind im offiziellen Webshop dynamisch bepreist.',
     tickets: [
-      { id: 'day', label: '1-Tageskarte ab 08:30', kind: 'day', price: null, status: 'dynamic', sourceUrl: 'https://touren.montafon.at/gargellen/de/besuch-planen/preise', note: 'Weitere Startzeiten 11:30, 12:30 und 13:30 im Shop.' },
+      { id: 'day', label: '1-Tageskarte ab 08:30', kind: 'day', price: null, status: 'dynamic', sourceUrl: 'https://www.montafon.at/gargellen/de/besuch-planen/preise', note: 'Weitere Startzeiten 11:30, 12:30 und 13:30 im Shop.' },
       { id: 'hourly', label: 'Stundenkarte', kind: 'hourly', price: null, status: 'dynamic', sourceUrl: 'https://touren.montafon.at/gargellen/de/besuch-planen/preise', note: 'Preis erst nach Auswahl im Webshop.' }
     ]
   },
@@ -76,9 +76,9 @@ const areas: readonly WildPassAreaCatalog[] = [
   {
     id: 'muttersberg',
     name: 'Muttersberg',
-    note: 'Bestätigt: Ausflugs-Seilbahn mit Berg- und Talfahrten, aber keine alpine Skipass-Tageskarte. Daher kein Skitarif für die Tageskostenberechnung.',
+    note: 'Bestätigt: keine eigene alpine Skipass-Tageskarte. Der Muttersberg akzeptiert aber den WildPass (Jahres-, Saison- und 2–14-Tage-Karte). Die regulären Berg-/Talfahrten sind Ausflugstarife und keine Einzelfahrten für die Skitag-Berechnung.',
     tickets: [
-      { id: 'excursion', label: 'Berg-/Talfahrt (Ausflug, kein Skipass)', kind: null, price: null, status: 'not-applicable', sourceUrl: 'https://www.brandnertal.at/bludenz/en/muttersberg/opening-hours-prices', note: 'Erwachsene: € 13,70 einfache Fahrt bzw. € 25,00 Berg- und Talfahrt. Nicht als Skitarif verwenden.' }
+      { id: 'excursion', label: 'Berg-/Talfahrt (Ausflug, kein Skipass)', kind: null, price: null, status: 'not-applicable', sourceUrl: 'https://www.muttersberg.at/Betriebszeiten-Preise/Einzelfahrten', note: 'Erwachsene: € 13,70 einfache Fahrt bzw. € 25,00 Berg- und Talfahrt. Nicht als Skitarif verwenden.' }
     ]
   },
   {
@@ -94,13 +94,13 @@ const areas: readonly WildPassAreaCatalog[] = [
     name: 'Schnifisberg',
     note: 'Die Seilbahn Schnifis ist eine Ausflugsbahn, kein alpines Skigebiet. Sie akzeptiert den WildPass; daraus folgt aber kein separat zu berechnender Skipass.',
     tickets: [
-      { id: 'excursion', label: 'Seilbahntarif (Ausflug, kein Skipass)', kind: null, price: null, status: 'not-applicable', sourceUrl: 'https://www.seilbahn-schnifis.at/seilbahn/tarife-und-oez', note: 'Aktuelle Tarife sind als PDF verlinkt; kein alpiner Skitarif für saisy.' }
+      { id: 'excursion', label: 'Seilbahntarif (Ausflug, kein Skipass)', kind: null, price: null, status: 'not-applicable', sourceUrl: 'https://www.seilbahn-schnifis.at/seilbahn/tarife-und-oez', note: 'Die Bahn akzeptiert den WildPass als Partnerkarte. Eigene Tarife sind Bergbahn-Ausflugstarife, kein alpiner Skiticket-Tarif.' }
     ]
   },
   {
     id: 'gurtis',
     name: 'Gurtis',
-    note: 'Für Winter 2026/27 wurde keine aktuelle offizielle Preisliste mit belastbaren Einzelpreisen gefunden. Ältere gemeinsame Tarife mit Bazora werden nicht fortgeschrieben.',
+    note: 'Die verfügbare offizielle Liftseite nennt weiterhin die Saison 2025/26: Tageskarte € 24 Erwachsene, 4-Stunden € 21, 2-Stunden € 15, 5-Punkte € 17, Einzelfahrt € 5. Für 2026/27 ist kein aktueller Tarif bestätigt; daher bleibt der Preis offen.',
     tickets: [
       { id: 'day', label: 'Skipass Gurtis', kind: 'day', price: null, status: 'unverified', sourceUrl: 'https://www.schilift-bazora.at/', note: 'Aktueller Erwachsenenpreis 2026/27 nicht verifiziert.' }
     ]
@@ -108,7 +108,7 @@ const areas: readonly WildPassAreaCatalog[] = [
   {
     id: 'bazora',
     name: 'Bazora',
-    note: 'Für Winter 2026/27 wurde keine aktuelle offizielle Preisliste mit belastbaren Einzelpreisen gefunden. Drittanbieter-Angaben und Vorjahrespreise werden nicht als aktuelle Preise übernommen.',
+    note: 'Für Gurtis/Bazora ist nur ein gemeinsamer offizieller Preisstand 2025/26 auffindbar. Diese Vorjahrespreise werden nicht als gültige 2026/27-Preise übernommen.',
     tickets: [
       { id: 'day', label: 'Tageskarte Bazora', kind: 'day', price: null, status: 'unverified', sourceUrl: 'https://www.schilift-bazora.at/', note: 'Aktueller Erwachsenenpreis 2026/27 nicht verifiziert.' }
     ]
