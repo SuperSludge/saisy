@@ -87,14 +87,9 @@ async function searchByWtp(request: Request, headers: Record<string, string>): P
 
 function fallbackDay(record: ReturnType<typeof parseOverview>[number], detailStatus: 'no-rides-found' | 'fetch-failed'): ParsedAxessDay {
   const timestamp = `${record.date}T${record.time.length === 5 ? record.time + ':00' : record.time}`;
-  return {
-    date: record.date,
-    detailUrl: record.detailUrl,
-    rides: [{ timestamp, liftId: record.liftId, liftName: record.liftName,
-      verticalMetres: record.verticalMetres, durationSeconds: record.durationSeconds }],
-    totalVerticalMetres: record.verticalMetres ?? 0,
-    detailStatus
-  };
+  const ride = { timestamp, liftId: record.liftId, liftName: record.liftName,
+    verticalMetres: record.verticalMetres, durationSeconds: record.durationSeconds };
+  return { ...toSkiDay(record.date, [ride]), detailUrl: record.detailUrl, detailStatus };
 }
 
 function validateField(value: unknown, maxLength: number): string | null {
