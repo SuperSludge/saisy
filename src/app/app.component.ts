@@ -15,47 +15,29 @@ interface AxessProxyResponse {
     <main class="container">
       <h1>saisy</h1>
       <p class="subtitle">Ski Cost Optimizer</p>
-
       <section>
         <h2>Backend-Verbindung</h2>
-        <p class="hint">
-          Der Axess-Abruf läuft über einen Cloudflare Worker. Trage hier nach
-          dessen Veröffentlichung die Worker-Adresse ein.
-        </p>
-
         <label for="worker-url">Cloudflare-Worker-URL</label>
-        <input
-          id="worker-url"
-          type="url"
-          inputmode="url"
-          autocomplete="url"
-          placeholder="https://saisy-axess-proxy.DEIN-NAME.workers.dev"
-          [value]="workerUrl"
-          (input)="workerUrl = $any($event.target).value">
-
-        <button (click)="loadAxessPage()" [disabled]="loading">
-          {{ loading ? 'Lade ...' : 'Axess über Backend abrufen' }}
-        </button>
+        <input id="worker-url" type="url" inputmode="url" autocomplete="url"
+          [value]="workerUrl" (input)="workerUrl = $any($event.target).value">
+        <button (click)="loadAxessPage()" [disabled]="loading">Axess-Seite testen</button>
       </section>
-
       <section>
         <h2>Axess-Zugang</h2>
-        <p class="hint">
-          Die drei WTP-Felder bleiben getrennt. Sie werden derzeit noch nicht
-          übertragen, weil wir zuerst das tatsächliche Axess-Formular und den
-          erforderlichen Session-Ablauf prüfen müssen.
-        </p>
+        <p class="hint">Die drei WTP-Felder werden getrennt übertragen und nicht im Repository gespeichert.</p>
         <label for="wtp1">WTP-Feld 1</label>
-        <input id="wtp1" type="text" autocomplete="off" [value]="wtp1"
+        <input id="wtp1" type="text" maxlength="8" autocomplete="off" [value]="wtp1"
           (input)="wtp1 = $any($event.target).value">
         <label for="wtp2">WTP-Feld 2</label>
-        <input id="wtp2" type="text" autocomplete="off" [value]="wtp2"
+        <input id="wtp2" type="text" maxlength="3" autocomplete="off" [value]="wtp2"
           (input)="wtp2 = $any($event.target).value">
         <label for="wtp3">WTP-Feld 3</label>
-        <input id="wtp3" type="text" autocomplete="off" [value]="wtp3"
+        <input id="wtp3" type="text" maxlength="3" autocomplete="off" [value]="wtp3"
           (input)="wtp3 = $any($event.target).value">
+        <button (click)="searchAxess()" [disabled]="loading">
+          {{ loading ? 'Suche läuft ...' : 'Axess-Ticket suchen' }}
+        </button>
       </section>
-
       <section>
         <h2>Ergebnis</h2>
         <p>{{ status }}</p>
@@ -66,26 +48,32 @@ interface AxessProxyResponse {
   `
 })
 export class AppComponent {
-  workerUrl = '';
+  workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
   wtp1 = '';
   wtp2 = '';
   wtp3 = '';
-
   loading = false;
   status = 'Noch keine Anfrage durchgeführt.';
   details = '';
   response = '';
 
   async loadAxessPage(): Promise<void> {
-    const baseUrl = this.workerUrl.trim().replace(/\/+$/, '');
-    if (!baseUrl) {
-      this.status = 'Worker-URL fehlt';
-      this.details = 'Bitte zuerst die workers.dev-Adresse eintragen.';
+    await this.requestAxess('GET');
+  }
+
+  async searchAxess(): Promise<void> {
+    if (!this.wtp1.trim() || !this.wtp2.trim() || !this.wtp3.trim()) {
+      this.status = 'WTP-Daten unvollständig';
+      this.details = 'Bitte alle drei Felder ausfüllen.';
       return;
     }
+    await this.requestAxess('POST');
+  }
 
+  private async requestAxess(method: 'GET' | 'POST'): Promise<void> {
+    const baseUrl = this.workerUrl.trim().replace(/\/+$/, '');
     try {
-      new URL(baseUrl);
+      if (new URL(baseUrl).protocol !== 'https:') throw new Error();
     } catch {
       this.status = 'Ungültige Worker-URL';
       this.details = 'Bitte eine vollständige https://-Adresse eintragen.';
@@ -93,29 +81,25 @@ export class AppComponent {
     }
 
     this.loading = true;
-    this.status = 'Rufe Axess über den Worker ab ...';
+    this.status = method === 'POST' ? 'Suche bei Axess läuft ...' : 'Rufe Axess-Seite ab ...';
     this.details = '';
     this.response = '';
-
     try {
       const result = await fetch(`${baseUrl}/api/axess/golm/search`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' }
+        method,
+        headers: {
+          Accept: 'application/json',
+          ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {})
+        },
+        ...(method === 'POST' ? {
+          body: JSON.stringify({ chipId: this.wtp1, chipIdCrc: this.wtp2, acceptId: this.wtp3 })
+        } : {})
       });
       const payload = await result.json() as AxessProxyResponse;
+      if (!result.ok) throw new Error(payload.error ?? `Backend HTTP ${result.status}`);
+      if (typeof payload.html !== 'string') throw new Error('Das Backend hat keine HTML-Seite zurückgegeben.');
 
-      if (!result.ok) {
-        throw new Error(payload.error ?? `Backend HTTP ${result.status}`);
-      }
-
-      if (typeof payload.html !== 'string') {
-        throw new Error('Das Backend hat keine HTML-Seite zurückgegeben.');
-      }
-
-      const title = payload.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
-        ?.replace(/\s+/g, ' ')
-        .trim();
-
+      const title = payload.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, ' ').trim();
       this.status = `Backend erreichbar · Axess HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
       this.details = [
         payload.upstreamStatusText ?? '',
@@ -123,8 +107,7 @@ export class AppComponent {
         `${payload.html.length.toLocaleString()} Zeichen HTML`,
         title ? `Seitentitel: ${title}` : ''
       ].filter(Boolean).join(' · ');
-      this.response = payload.html.slice(0, 2500)
-        + (payload.html.length > 2500 ? '\n\n… Ausgabe gekürzt …' : '');
+      this.response = payload.html.slice(0, 5000) + (payload.html.length > 5000 ? '\n\n… Ausgabe gekürzt …' : '');
     } catch (error) {
       this.status = 'Fehler beim Abruf';
       this.response = error instanceof Error ? error.message : String(error);
