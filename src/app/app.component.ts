@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import { calculateDayPrice, cheapestDayPrice, type TariffQuote } from '../core/pricing/price-calculator';
+import type { Tariff, TariffKind } from '../core/pricing/tariff';
+import type { SkiArea } from '../core/models/ski-area';
 
 interface AxessRide {
   timestamp: string;
@@ -23,6 +26,8 @@ interface AxessProxyResponse {
   htmlPreview?: string;
   error?: string;
 }
+
+const GOLM: SkiArea = { id: 'golm', name: 'Golm', countryCode: 'AT', currency: 'EUR' };
 
 @Component({
   selector: 'app-root',
@@ -50,6 +55,43 @@ interface AxessProxyResponse {
         </button>
       </section>
       <section>
+        <h2>Tarife für Golm</h2>
+        <p class="hint">Trage verifizierte Preise und Gültigkeiten ein. Die Tarife werden nur lokal auf diesem Gerät gespeichert. Stunden- und Halbtagestickets benötigen eine Dauer in Minuten. Einzelfahrten werden pro erfasster Liftfahrt berechnet.</p>
+        <label for="tariff-name">Tarifname</label>
+        <input id="tariff-name" [value]="tariffName" (input)="tariffName = $any($event.target).value" placeholder="z. B. Tageskarte">
+        <label for="tariff-kind">Tarifart</label>
+        <select id="tariff-kind" [value]="tariffKind" (change)="tariffKind = $any($event.target).value">
+          <option value="single-ride">Einzelfahrt</option>
+          <option value="hourly">Stundenkarte</option>
+          <option value="half-day">Halbtag</option>
+          <option value="day">Tageskarte</option>
+        </select>
+        <label for="tariff-price">Preis in Euro</label>
+        <input id="tariff-price" type="number" min="0" step="0.01" inputmode="decimal"
+          [value]="tariffPrice" (input)="tariffPrice = $any($event.target).value" placeholder="0,00">
+        @if (tariffKind === 'hourly' || tariffKind === 'half-day') {
+          <label for="tariff-duration">Gültigkeitsdauer in Minuten</label>
+          <input id="tariff-duration" type="number" min="1" step="1" inputmode="numeric"
+            [value]="tariffDuration" (input)="tariffDuration = $any($event.target).value" placeholder="z. B. 180">
+        }
+        <label for="tariff-from">Gültig ab (optional)</label>
+        <input id="tariff-from" type="date" [value]="tariffValidFrom" (input)="tariffValidFrom = $any($event.target).value">
+        <label for="tariff-to">Gültig bis (optional)</label>
+        <input id="tariff-to" type="date" [value]="tariffValidTo" (input)="tariffValidTo = $any($event.target).value">
+        <button (click)="addTariff()">Tarif hinzufügen</button>
+        @if (tariffs.length) {
+          <h3>Hinterlegte Tarife</h3>
+          @for (tariff of tariffs; track tariff.id) {
+            <div class="ride-result">
+              <span>{{ tariff.name }} · {{ tariff.price.toFixed(2) }} €</span>
+              <button (click)="removeTariff(tariff.id)">Entfernen</button>
+            </div>
+          }
+        } @else {
+          <p class="hint">Noch keine Preise hinterlegt – deshalb kann noch kein Tagespreis berechnet werden.</p>
+        }
+      </section>
+      <section>
         <h2>Ergebnis</h2>
         <p>{{ status }}</p>
         <p class="hint" [hidden]="!details">{{ details }}</p>
@@ -60,9 +102,21 @@ interface AxessProxyResponse {
           @for (day of days; track day.date) {
             <article class="day-result">
               <h3>{{ formatDate(day.date) }}</h3>
-              <p>{{ day.rides.length }} Liftfahrten · {{ day.totalVerticalMetres.toLocaleString('de-AT') }} Höhenmeter</p>
+              <p>{{ day.rides.length }} Liftfahrten · {{ day.totalVerticalMetres.toLocaleString('de-AT') }} gemeldete Höhenmeter (optional)</p>
               @if (day.detailStatus !== 'parsed') {
-                <p class="hint">Detailseite nicht auswertbar – vorläufiger Wert aus der Übersicht.</p>
+                <p class="hint">Detailseite nicht auswertbar – vorläufiger Wert aus der Übersicht. Preisberechnung daher nur vorläufig.</p>
+              }
+              @if (cheapestFor(day); as best) {
+                <p><strong>Günstigster Tarif: {{ best.tariff.name }} · {{ formatPrice(best.totalPrice, best.currency) }}</strong></p>
+              } @else {
+                <p class="hint">Kein hinterlegter Tarif deckt diesen Skitag vollständig ab.</p>
+              }
+              @for (quote of quotesFor(day); track quote.tariff.id) {
+                @if (quote.eligible) {
+                  <div class="ride-result"><span>{{ quote.tariff.name }}</span><strong>{{ formatPrice(quote.totalPrice, quote.currency) }}</strong></div>
+                } @else {
+                  <p class="hint">{{ quote.tariff.name }}: {{ quote.reason }}</p>
+                }
               }
               @for (ride of day.rides; track $index) {
                 <div class="ride-result">
@@ -82,16 +136,26 @@ export class AppComponent {
   workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
   wtpCombined = '';
   private readonly wtpStorageKey = 'saisy.axess.wtp';
+  private readonly tariffStorageKey = 'saisy.tariffs.golm';
   loading = false;
   days: AxessDay[] = [];
   overviewRecordCount = 0;
   truncated = false;
+  tariffs: Tariff[] = [];
+  tariffName = '';
+  tariffKind: TariffKind = 'day';
+  tariffPrice = '';
+  tariffDuration = '';
+  tariffValidFrom = '';
+  tariffValidTo = '';
 
   constructor() {
     try {
       this.wtpCombined = localStorage.getItem(this.wtpStorageKey) ?? '';
+      const saved = localStorage.getItem(this.tariffStorageKey);
+      if (saved) this.tariffs = JSON.parse(saved) as Tariff[];
     } catch {
-      // Browser storage may be unavailable; the input still works for this session.
+      // Browser storage may be unavailable; in-memory operation remains possible.
     }
   }
 
@@ -100,10 +164,68 @@ export class AppComponent {
     try {
       if (value.trim()) localStorage.setItem(this.wtpStorageKey, value.trim());
       else localStorage.removeItem(this.wtpStorageKey);
-    } catch {
-      // Keep the value in memory if browser storage is unavailable.
-    }
+    } catch { /* Browser storage may be unavailable. */ }
   }
+
+  addTariff(): void {
+    const price = Number(this.tariffPrice.replace(',', '.'));
+    const duration = this.tariffDuration.trim() ? Number(this.tariffDuration) : null;
+    if (!this.tariffName.trim() || !Number.isFinite(price) || price < 0) {
+      this.status = 'Tarif nicht gespeichert';
+      this.details = 'Bitte Tarifname und einen gültigen Preis eingeben.';
+      return;
+    }
+    if ((this.tariffKind === 'hourly' || this.tariffKind === 'half-day') &&
+        (!duration || !Number.isInteger(duration) || duration < 1)) {
+      this.status = 'Tarif nicht gespeichert';
+      this.details = 'Für Stunden- und Halbtagestickets bitte eine gültige Dauer in Minuten eintragen.';
+      return;
+    }
+    const tariff: Tariff = {
+      id: `golm-${Date.now()}-${this.tariffs.length}`,
+      skiArea: GOLM,
+      name: this.tariffName.trim(),
+      kind: this.tariffKind,
+      price,
+      currency: 'EUR',
+      validFrom: this.tariffValidFrom || null,
+      validTo: this.tariffValidTo || null,
+      durationMinutes: duration,
+      validFromTime: null,
+      validToTime: null,
+      coveredLiftIds: null
+    };
+    this.tariffs = [...this.tariffs, tariff];
+    this.persistTariffs();
+    this.tariffName = '';
+    this.tariffPrice = '';
+    this.tariffDuration = '';
+    this.status = 'Tarif gespeichert';
+    this.details = 'Der Tarif wird ab sofort bei allen geladenen Skitagen berücksichtigt.';
+  }
+
+  removeTariff(id: string): void {
+    this.tariffs = this.tariffs.filter(tariff => tariff.id !== id);
+    this.persistTariffs();
+  }
+
+  private persistTariffs(): void {
+    try { localStorage.setItem(this.tariffStorageKey, JSON.stringify(this.tariffs)); }
+    catch { this.status = 'Tarif nur für diese Sitzung gespeichert'; }
+  }
+
+  quotesFor(day: AxessDay): readonly TariffQuote[] {
+    return calculateDayPrice(day, this.tariffs);
+  }
+
+  cheapestFor(day: AxessDay): TariffQuote | null {
+    return cheapestDayPrice(this.quotesFor(day));
+  }
+
+  formatPrice(price: number, currency: string): string {
+    return new Intl.NumberFormat('de-AT', { style: 'currency', currency }).format(price);
+  }
+
   status = 'Noch keine Anfrage durchgeführt.';
   details = '';
   response = '';
@@ -113,12 +235,10 @@ export class AppComponent {
     return `${day}.${month}.${year}`;
   }
 
-  async loadAxessPage(): Promise<void> {
-    await this.requestAxess('GET');
-  }
+  async loadAxessPage(): Promise<void> { await this.requestAxess('GET'); }
 
   async searchAxess(): Promise<void> {
-    const parts = this.wtpCombined.trim().split(/[-–—/|\s]+/).filter(Boolean);
+    const parts = this.wtpCombined.trim().split(/[-–—/|\\s]+/).filter(Boolean);
     if (parts.length !== 3 || parts[0].length > 8 || parts[1].length > 3 || parts[2].length > 3) {
       this.status = 'WTP-Nummer ungültig';
       this.details = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
@@ -128,7 +248,7 @@ export class AppComponent {
   }
 
   private async requestAxess(method: 'GET' | 'POST', wtpParts?: string[]): Promise<void> {
-    const baseUrl = this.workerUrl.trim().replace(/\/+$/, '');
+    const baseUrl = this.workerUrl.trim().replace(/\\/+$/, '');
     try {
       if (new URL(baseUrl).protocol !== 'https:') throw new Error();
     } catch {
@@ -136,7 +256,6 @@ export class AppComponent {
       this.details = 'Bitte eine vollständige https://-Adresse eintragen.';
       return;
     }
-
     this.loading = true;
     this.status = method === 'POST' ? 'Suche bei Axess läuft ...' : 'Rufe Axess-Seite ab ...';
     this.details = '';
@@ -147,10 +266,7 @@ export class AppComponent {
     try {
       const result = await fetch(`${baseUrl}/api/axess/golm/search`, {
         method,
-        headers: {
-          Accept: 'application/json',
-          ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {})
-        },
+        headers: { Accept: 'application/json', ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
         ...(method === 'POST' ? {
           body: JSON.stringify({ chipId: wtpParts![0], chipIdCrc: wtpParts![1], acceptId: wtpParts![2] })
         } : {})
@@ -175,8 +291,6 @@ export class AppComponent {
     } catch (error) {
       this.status = 'Fehler beim Abruf';
       this.response = error instanceof Error ? error.message : String(error);
-    } finally {
-      this.loading = false;
-    }
+    } finally { this.loading = false; }
   }
 }
