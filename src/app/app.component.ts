@@ -31,7 +31,7 @@ interface PricedVisit {
       <h1>saisy</h1>
       <p class="subtitle">Ski Cost Optimizer</p>
       <section>
-        <h2>Axess-Zugang</h2>
+        <h2>Saisonkarte</h2>
         <p class="hint">WTP-Nummer einmal vollständig eingeben, z. B. als drei Teile mit Bindestrichen getrennt. saisy merkt sie auf diesem Gerät im Browser. An Axess werden weiterhin drei getrennte Felder übertragen.</p>
         <label for="wtp">WTP-Nummer</label>
         <input id="wtp" name="wtp-number" type="text" inputmode="text" autocomplete="on"
@@ -40,15 +40,6 @@ interface PricedVisit {
         <button (click)="searchAxess()" [disabled]="loading">
           {{ loading ? 'Suche läuft ...' : 'Axess-Ticket suchen' }}
         </button>
-      </section>
-      <section>
-        <h2>Tarifmodell</h2>
-        <p class="hint">Silvretta Montafon: vereinfachte Modellpreise (Mittelwert plus 5 €). Der historische Preissnapshot wird nicht für die Berechnung verwendet.</p>
-        <div class="ride-result"><span>1-Tageskarte</span><strong>75,60 €</strong></div>
-        <div class="ride-result"><span>Nachmittagskarte ab 11:30</span><strong>73,81 €</strong></div>
-        <div class="ride-result"><span>Nachmittagskarte ab 12:30</span><strong>53,16 €</strong></div>
-        <div class="ride-result"><span>Stundenkarte vor Rückerstattung</span><strong>87,96 €</strong></div>
-        <p class="hint">Stundenkarte: ab zwei Axess-Einträgen. Rückgabe wird mit 30 Minuten nach dem letzten Eintrag geschätzt; die Rückerstattung wird abhängig von der geschätzten Nutzungsdauer abgezogen.</p>
       </section>
       <section>
         <h2>Ergebnis</h2>
@@ -95,6 +86,16 @@ interface PricedVisit {
         }
         @if (response) { <pre>{{ response }}</pre> }
       </section>
+      <details class="tariff-details">
+        <summary>Tarifmodell und Berechnungsgrundlagen</summary>
+        <h2>Tarifmodell</h2>
+        <p class="hint">Silvretta Montafon: vereinfachte Modellpreise (Mittelwert plus 5 €). Der historische Preissnapshot wird nicht für die Berechnung verwendet.</p>
+        <div class="ride-result"><span>1-Tageskarte</span><strong>75,60 €</strong></div>
+        <div class="ride-result"><span>Nachmittagskarte ab 11:30</span><strong>73,81 €</strong></div>
+        <div class="ride-result"><span>Nachmittagskarte ab 12:30</span><strong>53,16 €</strong></div>
+        <div class="ride-result"><span>Stundenkarte vor Rückerstattung</span><strong>87,96 €</strong></div>
+        <p class="hint">Stundenkarte: ab zwei Axess-Einträgen. Rückgabe wird mit 30 Minuten nach dem letzten Eintrag geschätzt; die Rückerstattung wird abhängig von der geschätzten Nutzungsdauer abgezogen.</p>
+      </details>
     </main>
   `
 })
