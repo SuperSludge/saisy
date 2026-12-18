@@ -11,13 +11,14 @@
   },
   "notes": [
     "Season coverage: 2026-11-27 through 2027-04-11, based on the official Silvretta Montafon winter 2026/27 season dates.",
-    "Only date-specific amounts explicitly exposed in the official shop calendar have been populated. All other dates remain null; null means unavailable/unverified, not zero.",
-    "Day ticket: official calendar values available in the retrieved page from 2026-12-13 through 2027-01-10.",
-    "Afternoon ticket from 11:30: official calendar values available from 2026-12-18 through 2027-01-10.",
-    "Afternoon ticket from 12:30: official calendar values available from 2026-12-14 through 2027-01-10.",
-    "Hourly ticket: current official shop calendar values available from 2026-12-18 through 2027-01-10. Refund amounts are a separate rule and are not subtracted in this price snapshot.",
-    "The official shop states that day and multi-day prices are dynamic and depend on booking time. This snapshot freezes the values visible in the shop when retrieved; it is not evidence of the actual price paid on a past date.",
-    "No verifiable daily calendar prices were retrievable for 2026-11-27 through 2026-12-12 or 2027-01-11 through 2027-04-11. No values have been extrapolated."
+    "Only explicitly observed date-specific shop calendar amounts are populated. Null means unavailable/unverified, not zero; no prices have been extrapolated.",
+    "The day-ticket prices from 2026-12-19 through 2027-04-11 were transcribed from the shop calendar supplied by the user, observed on 2026-12-18. 2027-01-16 was shown without a price and remains null.",
+    "Earlier day-ticket values for 2026-12-13 through 2026-12-18 are retained from the previous official-shop calendar observation; they are not historical proof of the price actually paid on those dates.",
+    "Afternoon ticket from 11:30: previously retrieved official calendar values are available from 2026-12-18 through 2027-01-10.",
+    "Afternoon ticket from 12:30: previously retrieved official calendar values are available from 2026-12-14 through 2027-01-10.",
+    "Hourly ticket: previously retrieved official shop calendar values are available from 2026-12-18 through 2027-01-10. Refund amounts are a separate rule and are not subtracted in this price snapshot.",
+    "The shop prices are dynamic online booking prices and depend on when the ticket is purchased. They should not be treated as walk-up cash-desk prices or as prices historically paid on the ski date.",
+    "No verifiable daily calendar prices were available for 2026-11-27 through 2026-12-12. No values have been extrapolated."
   ],
   "prices": [
     {
@@ -176,196 +177,196 @@
     },
     {
       "date": "2026-12-19",
-      "dayTicket": 75.5,
+      "dayTicket": 82,
       "afternoon1130": 74,
       "afternoon1230": 51,
       "hourlyTicket": 88
     },
     {
       "date": "2026-12-20",
-      "dayTicket": 76.5,
+      "dayTicket": 82,
       "afternoon1130": 74,
       "afternoon1230": 51.5,
       "hourlyTicket": 88.5
     },
     {
       "date": "2026-12-21",
-      "dayTicket": 75,
+      "dayTicket": 81,
       "afternoon1130": 73.5,
       "afternoon1230": 50.5,
       "hourlyTicket": 87
     },
     {
       "date": "2026-12-22",
-      "dayTicket": 74,
+      "dayTicket": 79,
       "afternoon1130": 71.5,
       "afternoon1230": 50,
       "hourlyTicket": 86
     },
     {
       "date": "2026-12-23",
-      "dayTicket": 74,
+      "dayTicket": 77.5,
       "afternoon1130": 70,
       "afternoon1230": 50,
       "hourlyTicket": 85.5
     },
     {
       "date": "2026-12-24",
-      "dayTicket": 73.5,
+      "dayTicket": 77.5,
       "afternoon1130": 70,
       "afternoon1230": 49.5,
       "hourlyTicket": 84
     },
     {
       "date": "2026-12-25",
-      "dayTicket": 73.5,
+      "dayTicket": 77,
       "afternoon1130": 69.5,
       "afternoon1230": 49.5,
       "hourlyTicket": 83.5
     },
     {
       "date": "2026-12-26",
-      "dayTicket": 73,
+      "dayTicket": 76,
       "afternoon1130": 69,
       "afternoon1230": 49,
       "hourlyTicket": 83
     },
     {
       "date": "2026-12-27",
-      "dayTicket": 75.5,
+      "dayTicket": 78,
       "afternoon1130": 70.5,
       "afternoon1230": 51,
       "hourlyTicket": 85.5
     },
     {
       "date": "2026-12-28",
-      "dayTicket": 76,
+      "dayTicket": 78.5,
       "afternoon1130": 71,
       "afternoon1230": 51,
       "hourlyTicket": 86
     },
     {
       "date": "2026-12-29",
-      "dayTicket": 76,
+      "dayTicket": 78,
       "afternoon1130": 70.5,
       "afternoon1230": 51,
       "hourlyTicket": 85.5
     },
     {
       "date": "2026-12-30",
-      "dayTicket": 75.5,
+      "dayTicket": 77.5,
       "afternoon1130": 70,
       "afternoon1230": 51,
       "hourlyTicket": 84.5
     },
     {
       "date": "2026-12-31",
-      "dayTicket": 74.5,
+      "dayTicket": 76.5,
       "afternoon1130": 69,
       "afternoon1230": 50,
       "hourlyTicket": 83.5
     },
     {
       "date": "2027-01-01",
-      "dayTicket": 75,
+      "dayTicket": 77,
       "afternoon1130": 69.5,
       "afternoon1230": 50.5,
       "hourlyTicket": 84
     },
     {
       "date": "2027-01-02",
-      "dayTicket": 73.5,
+      "dayTicket": 74.5,
       "afternoon1130": 67.5,
       "afternoon1230": 49.5,
       "hourlyTicket": 82
     },
     {
       "date": "2027-01-03",
-      "dayTicket": 73,
+      "dayTicket": 74.5,
       "afternoon1130": 67.5,
       "afternoon1230": 49,
       "hourlyTicket": 81.5
     },
     {
       "date": "2027-01-04",
-      "dayTicket": 74,
+      "dayTicket": 75,
       "afternoon1130": 68,
       "afternoon1230": 50,
       "hourlyTicket": 82
     },
     {
       "date": "2027-01-05",
-      "dayTicket": 73.5,
+      "dayTicket": 74.5,
       "afternoon1130": 67.5,
       "afternoon1230": 49.5,
       "hourlyTicket": 82
     },
     {
       "date": "2027-01-06",
-      "dayTicket": 73,
+      "dayTicket": 74,
       "afternoon1130": 67,
       "afternoon1230": 49,
       "hourlyTicket": 81
     },
     {
       "date": "2027-01-07",
-      "dayTicket": 73,
+      "dayTicket": 74,
       "afternoon1130": 67,
       "afternoon1230": 49,
       "hourlyTicket": 81
     },
     {
       "date": "2027-01-08",
-      "dayTicket": 73,
+      "dayTicket": 74,
       "afternoon1130": 67,
       "afternoon1230": 49,
       "hourlyTicket": 81
     },
     {
       "date": "2027-01-09",
-      "dayTicket": 71.5,
+      "dayTicket": 72,
       "afternoon1130": 65,
       "afternoon1230": 48,
       "hourlyTicket": 79
     },
     {
       "date": "2027-01-10",
-      "dayTicket": 69.5,
+      "dayTicket": 70,
       "afternoon1130": 63.5,
       "afternoon1230": 47,
       "hourlyTicket": 76.5
     },
     {
       "date": "2027-01-11",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-12",
-      "dayTicket": null,
+      "dayTicket": 67.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-13",
-      "dayTicket": null,
+      "dayTicket": 67,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-14",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-15",
-      "dayTicket": null,
+      "dayTicket": 74,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
@@ -379,595 +380,595 @@
     },
     {
       "date": "2027-01-17",
-      "dayTicket": null,
+      "dayTicket": 74,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-18",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-19",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-20",
-      "dayTicket": null,
+      "dayTicket": 67,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-21",
-      "dayTicket": null,
+      "dayTicket": 67.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-22",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-23",
-      "dayTicket": null,
+      "dayTicket": 70.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-24",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-25",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-26",
-      "dayTicket": null,
+      "dayTicket": 67.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-27",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-28",
-      "dayTicket": null,
+      "dayTicket": 68.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-29",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-30",
-      "dayTicket": null,
+      "dayTicket": 71,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-01-31",
-      "dayTicket": null,
+      "dayTicket": 71,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-01",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-02",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-03",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-04",
-      "dayTicket": null,
+      "dayTicket": 69.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-05",
-      "dayTicket": null,
+      "dayTicket": 70.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-06",
-      "dayTicket": null,
+      "dayTicket": 71.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-07",
-      "dayTicket": null,
+      "dayTicket": 71,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-08",
-      "dayTicket": null,
+      "dayTicket": 69.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-09",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-10",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-11",
-      "dayTicket": null,
+      "dayTicket": 70.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-12",
-      "dayTicket": null,
+      "dayTicket": 70.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-13",
-      "dayTicket": null,
+      "dayTicket": 71.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-14",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-15",
-      "dayTicket": null,
+      "dayTicket": 72,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-16",
-      "dayTicket": null,
+      "dayTicket": 71.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-17",
-      "dayTicket": null,
+      "dayTicket": 72,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-18",
-      "dayTicket": null,
+      "dayTicket": 72,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-19",
-      "dayTicket": null,
+      "dayTicket": 72,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-20",
-      "dayTicket": null,
+      "dayTicket": 71,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-21",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-22",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-23",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-24",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-25",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-26",
-      "dayTicket": null,
+      "dayTicket": 73.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-27",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-02-28",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-01",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-02",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-03",
-      "dayTicket": null,
+      "dayTicket": 74,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-04",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-05",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-06",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-07",
-      "dayTicket": null,
+      "dayTicket": 73,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-08",
-      "dayTicket": null,
+      "dayTicket": 71.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-09",
-      "dayTicket": null,
+      "dayTicket": 70.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-10",
-      "dayTicket": null,
+      "dayTicket": 69.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-11",
-      "dayTicket": null,
+      "dayTicket": 69.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-12",
-      "dayTicket": null,
+      "dayTicket": 70.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-13",
-      "dayTicket": null,
+      "dayTicket": 71.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-14",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-15",
-      "dayTicket": null,
+      "dayTicket": 67.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-16",
-      "dayTicket": null,
+      "dayTicket": 67.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-17",
-      "dayTicket": null,
+      "dayTicket": 67,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-18",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-19",
-      "dayTicket": null,
+      "dayTicket": 68.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-20",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-21",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-22",
-      "dayTicket": null,
+      "dayTicket": 68.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-23",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-24",
-      "dayTicket": null,
+      "dayTicket": 68.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-25",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-26",
-      "dayTicket": null,
+      "dayTicket": 70,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-27",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-28",
-      "dayTicket": null,
+      "dayTicket": 69.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-29",
-      "dayTicket": null,
+      "dayTicket": 69,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-30",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-03-31",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-01",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-02",
-      "dayTicket": null,
+      "dayTicket": 68,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-03",
-      "dayTicket": null,
+      "dayTicket": 68.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-04",
-      "dayTicket": null,
+      "dayTicket": 67.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-05",
-      "dayTicket": null,
+      "dayTicket": 66,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-06",
-      "dayTicket": null,
+      "dayTicket": 65.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-07",
-      "dayTicket": null,
+      "dayTicket": 65.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-08",
-      "dayTicket": null,
+      "dayTicket": 65,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-09",
-      "dayTicket": null,
+      "dayTicket": 65,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-10",
-      "dayTicket": null,
+      "dayTicket": 63.5,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
     },
     {
       "date": "2027-04-11",
-      "dayTicket": null,
+      "dayTicket": 64,
       "afternoon1130": null,
       "afternoon1230": null,
       "hourlyTicket": null
