@@ -132,7 +132,7 @@ export class AppComponent {
     const grouped = new Map<string, LiftRide[]>();
     for (const visit of day.visits) {
       for (const ride of visit.rides) {
-        const skiAreaId = this.skiAreaResolver.resolve(ride.liftId) ?? 'unknown';
+        const skiAreaId = this.skiAreaResolver.resolve(ride.liftName) ?? 'unknown';
         const rides = grouped.get(skiAreaId) ?? [];
         rides.push(ride);
         grouped.set(skiAreaId, rides);
