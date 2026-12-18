@@ -20,26 +20,19 @@ export default {
     const allowedOrigin = env.FRONTEND_ORIGIN ?? 'https://supersludge.github.io';
     const headers = corsHeaders(origin, allowedOrigin);
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers });
-    }
-
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (origin && origin !== allowedOrigin) {
       return Response.json({ error: 'Origin not allowed.' }, { status: 403, headers });
     }
-
     if (url.pathname === '/health' && request.method === 'GET') {
       return Response.json({ status: 'ok' }, { headers });
     }
-
     if (url.pathname === '/api/axess/golm/search' && request.method === 'GET') {
       return proxySearchPage(headers);
     }
-
     if (url.pathname === '/api/axess/golm/search' && request.method === 'POST') {
       return searchByWtp(request, headers);
     }
-
     return Response.json({ error: 'Not found.' }, { status: 404, headers });
   }
 };
@@ -51,46 +44,29 @@ async function proxySearchPage(headers: Record<string, string>): Promise<Respons
       redirect: 'follow'
     });
     const html = await upstream.text();
-
     return Response.json({
       upstreamStatus: upstream.status,
       upstreamStatusText: upstream.statusText,
       contentType: upstream.headers.get('content-type'),
       html
-    }, {
-      headers: { ...headers, 'Cache-Control': 'no-store' }
-    });
+    }, { headers: { ...headers, 'Cache-Control': 'no-store' } });
   } catch {
-    return Response.json(
-      { error: 'Axess could not be reached by the backend.' },
-      { status: 502, headers }
-    );
+    return Response.json({ error: 'Axess could not be reached by the backend.' }, { status: 502, headers });
   }
 }
 
-async function searchByWtp(
-  request: Request,
-  headers: Record<string, string>
-): Promise<Response> {
+async function searchByWtp(request: Request, headers: Record<string, string>): Promise<Response> {
   try {
-    const body = await request.json() as {
-      chipId?: unknown;
-      chipIdCrc?: unknown;
-      acceptId?: unknown;
-    };
-
+    const body = await request.json() as { chipId?: unknown; chipIdCrc?: unknown; acceptId?: unknown };
     const chipId = validateField(body.chipId, 8);
     const chipIdCrc = validateField(body.chipIdCrc, 3);
     const acceptId = validateField(body.acceptId, 3);
 
     if (!chipId || !chipIdCrc || !acceptId) {
-      return Response.json(
-        { error: 'Bitte alle drei WTP-Felder vollständig ausfüllen.' },
-        { status: 400, headers }
-      );
+      return Response.json({ error: 'Bitte alle drei WTP-Felder vollständig ausfüllen.' }, { status: 400, headers });
     }
 
-    // Fetch the form first. This also establishes a session if Axess requires one.
+    // Load the form first in case Axess establishes a session cookie.
     const landing = await fetch(AXESS_SEARCH_URL, {
       headers: { Accept: 'text/html' },
       redirect: 'follow'
@@ -104,7 +80,6 @@ async function searchByWtp(
       szChipIDCRC: chipIdCrc,
       szAcceptID: acceptId
     });
-
     const upstream = await fetch(AXESS_SEARCH_URL, {
       method: 'POST',
       headers: {
@@ -122,20 +97,14 @@ async function searchByWtp(
       upstreamStatusText: upstream.statusText,
       contentType: upstream.headers.get('content-type'),
       html
-    }, {
-      headers: { ...headers, 'Cache-Control': 'no-store' }
-    });
+    }, { headers: { ...headers, 'Cache-Control': 'no-store' } });
   } catch {
-    return Response.json(
-      { error: 'Die Axess-Suche konnte nicht ausgeführt werden.' },
-      { status: 502, headers }
-    );
+    return Response.json({ error: 'Die Axess-Suche konnte nicht ausgeführt werden.' }, { status: 502, headers });
   }
 }
 
 function validateField(value: unknown, maxLength: number): string | null {
   if (typeof value !== 'string') return null;
   const normalized = value.trim();
-  if (!normalized || normalized.length > maxLength) return null;
-  return normalized;
+  return normalized && normalized.length <= maxLength ? normalized : null;
 }
