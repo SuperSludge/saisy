@@ -7,7 +7,7 @@ const MAX_DAYS_PER_REQUEST = 120;
 function corsHeaders(origin: string, allowedOrigin: string): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin === allowedOrigin ? origin : 'null',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Accept, Content-Type',
     'Vary': 'Origin'
   };
@@ -22,22 +22,10 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (origin && origin !== allowedOrigin) return Response.json({ error: 'Origin not allowed.' }, { status: 403, headers });
     if (url.pathname === '/health' && request.method === 'GET') return Response.json({ status: 'ok' }, { headers });
-    if (url.pathname === '/api/axess/golm/search' && request.method === 'GET') return proxySearchPage(headers);
     if (url.pathname === '/api/axess/golm/search' && request.method === 'POST') return searchByWtp(request, headers);
     return Response.json({ error: 'Not found.' }, { status: 404, headers });
   }
 };
-
-async function proxySearchPage(headers: Record<string, string>): Promise<Response> {
-  try {
-    const upstream = await fetch(AXESS_SEARCH_URL, { headers: { Accept: 'text/html' }, redirect: 'follow' });
-    const html = await upstream.text();
-    return Response.json({ upstreamStatus: upstream.status, contentType: upstream.headers.get('content-type'), html },
-      { headers: { ...headers, 'Cache-Control': 'no-store' } });
-  } catch {
-    return Response.json({ error: 'Axess konnte nicht erreicht werden.' }, { status: 502, headers });
-  }
-}
 
 async function searchByWtp(request: Request, headers: Record<string, string>): Promise<Response> {
   try {
