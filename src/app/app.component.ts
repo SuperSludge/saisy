@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { calculateDayPrice, cheapestDayPrice, type TariffQuote } from '../core/pricing/price-calculator';
-import { WILD_PASS_TARIFFS, WILD_PASS_AREAS } from '../core/pricing/tariff-catalog';
+import { WILD_PASS_AREAS } from '../core/pricing/tariff-catalog';
 
 interface AxessRide {
   timestamp: string;
@@ -115,7 +115,7 @@ export class AppComponent {
   readonly skiAreas = WILD_PASS_AREAS;
   private readonly tariffs = WILD_PASS_TARIFFS;
 
-  constructor() {
+  constructor(private readonly tariffService: SkiTariffService) {
     try {
       this.wtpCombined = localStorage.getItem(this.wtpStorageKey) ?? '';
     } catch {
