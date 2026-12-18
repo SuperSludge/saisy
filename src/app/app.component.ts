@@ -248,7 +248,8 @@ export class AppComponent {
   }
 
   private async requestAxess(method: 'GET' | 'POST', wtpParts?: string[]): Promise<void> {
-    const baseUrl = this.workerUrl.trim().replace(/\\/+$/, '');
+    let baseUrl = this.workerUrl.trim();
+    while (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
     try {
       if (new URL(baseUrl).protocol !== 'https:') throw new Error();
     } catch {
