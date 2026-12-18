@@ -4,9 +4,9 @@ export interface LiftRide {
   readonly timestamp: string;
   readonly liftId: string | null;
   readonly liftName: string | null;
-  /** Vertical metres reported by Axess; zero is a valid value. */
+  /** Optional Axess metadata only. Never used for ticket eligibility or pricing. */
   readonly verticalMetres: number | null;
-  /** Ride duration in seconds when supplied by Axess. */
+  /** Optional Axess metadata only. Never used for ticket eligibility or pricing. */
   readonly durationSeconds: number | null;
 }
 
@@ -15,5 +15,6 @@ export interface SkiDay {
   /** Local ski date in YYYY-MM-DD format. */
   readonly date: string;
   readonly rides: readonly LiftRide[];
+  /** Sum of reported values for display only; may be incomplete or unavailable. */
   readonly totalVerticalMetres: number;
 }
