@@ -47,7 +47,7 @@ interface AxessProxyResponse {
       </section>
       <section>
         <h2>WildPass-Tarifkatalog</h2>
-        <p class="hint">Erwachsenenpreise für die Wintersaison 2026/27. Vorläufige Schätzwerte sind ausdrücklich markiert. Verifizierte bzw. beobachtete Preise werden später automatisch ergänzt.</p>
+        <p class="hint">Tarife Winter 2026/27. Nur offiziell veröffentlichte Festpreise werden in die Berechnung übernommen. Dynamische Shoppreise und nicht verifizierte Preise bleiben offen.</p>
         @for (area of skiAreas; track area.id) {
           <article class="day-result">
             <h3>{{ area.name }}</h3>
@@ -55,7 +55,9 @@ interface AxessProxyResponse {
             @for (ticket of area.tickets; track ticket.kind) {
               <div class="ride-result">
                 <span>{{ ticket.label }}</span>
-                <span>{{ formatPrice(ticket.price, 'EUR') }} <small>{{ ticket.status === 'published' ? 'veröffentlicht' : ticket.status === 'observed-max' ? 'beobachteter Höchstpreis' : 'Schätzwert' }}</small></span>
+                <span>{{ ticket.price === null ? (ticket.status === 'dynamic' ? 'dynamischer Preis' : ticket.status === 'not-applicable' ? 'nicht als Skitarif anwendbar' : 'Preis nicht verifiziert') : formatPrice(ticket.price, 'EUR') }} <small>{{ ticket.status === 'published' ? 'offizielle Preisliste' : ticket.status === 'dynamic' ? 'Webshop – tagesabhängig' : ticket.status === 'not-applicable' ? 'kein Skipass' : 'kein verifizierter Preis' }}</small>
+                <a [href]="ticket.sourceUrl" target="_blank" rel="noopener noreferrer">Quelle</a>
+                @if (ticket.note) { <p class="hint">{{ ticket.note }}</p> }</span>
               </div>
             }
           </article>
