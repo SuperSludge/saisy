@@ -1,10 +1,26 @@
 import { Component } from '@angular/core';
 
+interface AxessRide {
+  timestamp: string;
+  liftId: string | null;
+  liftName: string | null;
+  verticalMetres: number | null;
+  durationSeconds: number | null;
+}
+interface AxessDay {
+  date: string;
+  rides: AxessRide[];
+  totalVerticalMetres: number;
+  detailStatus: 'parsed' | 'no-rides-found' | 'fetch-failed';
+}
 interface AxessProxyResponse {
   upstreamStatus?: number;
-  upstreamStatusText?: string;
   contentType?: string | null;
+  overviewRecordCount?: number;
+  days?: AxessDay[];
+  truncated?: boolean;
   html?: string;
+  htmlPreview?: string;
   error?: string;
 }
 
@@ -37,7 +53,27 @@ interface AxessProxyResponse {
         <h2>Ergebnis</h2>
         <p>{{ status }}</p>
         <p class="hint" [hidden]="!details">{{ details }}</p>
-        <pre>{{ response }}</pre>
+        @if (days.length > 0) {
+          <h3>{{ days.length }} Skitage gefunden</h3>
+          <p class="hint">Aus {{ overviewRecordCount }} Axess-Übersichtszeilen ermittelt.</p>
+          @if (truncated) { <p class="hint">Anzeige auf 120 Skitage begrenzt.</p> }
+          @for (day of days; track day.date) {
+            <article class="day-result">
+              <h3>{{ formatDate(day.date) }}</h3>
+              <p>{{ day.rides.length }} Liftfahrten · {{ day.totalVerticalMetres.toLocaleString('de-AT') }} Höhenmeter</p>
+              @if (day.detailStatus !== 'parsed') {
+                <p class="hint">Detailseite nicht auswertbar – vorläufiger Wert aus der Übersicht.</p>
+              }
+              @for (ride of day.rides; track $index) {
+                <div class="ride-result">
+                  <span>{{ ride.timestamp.slice(11, 16) }} · {{ ride.liftName ?? 'Unbekannter Lift' }}</span>
+                  <span>{{ ride.verticalMetres === null ? '—' : ride.verticalMetres.toLocaleString('de-AT') + ' hm' }}</span>
+                </div>
+              }
+            </article>
+          }
+        }
+        @if (response) { <pre>{{ response }}</pre> }
       </section>
     </main>
   `
@@ -47,6 +83,9 @@ export class AppComponent {
   wtpCombined = '';
   private readonly wtpStorageKey = 'saisy.axess.wtp';
   loading = false;
+  days: AxessDay[] = [];
+  overviewRecordCount = 0;
+  truncated = false;
 
   constructor() {
     try {
@@ -68,6 +107,11 @@ export class AppComponent {
   status = 'Noch keine Anfrage durchgeführt.';
   details = '';
   response = '';
+
+  formatDate(value: string): string {
+    const [year, month, day] = value.split('-');
+    return `${day}.${month}.${year}`;
+  }
 
   async loadAxessPage(): Promise<void> {
     await this.requestAxess('GET');
@@ -97,6 +141,9 @@ export class AppComponent {
     this.status = method === 'POST' ? 'Suche bei Axess läuft ...' : 'Rufe Axess-Seite ab ...';
     this.details = '';
     this.response = '';
+    this.days = [];
+    this.overviewRecordCount = 0;
+    this.truncated = false;
     try {
       const result = await fetch(`${baseUrl}/api/axess/golm/search`, {
         method,
@@ -110,17 +157,21 @@ export class AppComponent {
       });
       const payload = await result.json() as AxessProxyResponse;
       if (!result.ok) throw new Error(payload.error ?? `Backend HTTP ${result.status}`);
-      if (typeof payload.html !== 'string') throw new Error('Das Backend hat keine HTML-Seite zurückgegeben.');
-
-      const title = payload.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, ' ').trim();
-      this.status = `Backend erreichbar · Axess HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
-      this.details = [
-        payload.upstreamStatusText ?? '',
-        payload.contentType ?? 'Content-Type unbekannt',
-        `${payload.html.length.toLocaleString()} Zeichen HTML`,
-        title ? `Seitentitel: ${title}` : ''
-      ].filter(Boolean).join(' · ');
-      this.response = payload.html.slice(0, 5000) + (payload.html.length > 5000 ? '\n\n… Ausgabe gekürzt …' : '');
+      if (method === 'POST') {
+        if (!Array.isArray(payload.days)) throw new Error(payload.error ?? 'Keine Skitage vom Backend erhalten.');
+        this.days = payload.days;
+        this.overviewRecordCount = payload.overviewRecordCount ?? 0;
+        this.truncated = payload.truncated ?? false;
+        this.status = `Axess erfolgreich gelesen · HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
+        const parsed = this.days.filter(day => day.detailStatus === 'parsed').length;
+        this.details = `${parsed} von ${this.days.length} Tagesdetailseiten vollständig ausgewertet.`;
+        if (!parsed) this.response = payload.error ?? 'Die Detailseiten konnten noch nicht anhand ihrer Tabellenstruktur ausgewertet werden.';
+      } else {
+        if (typeof payload.html !== 'string') throw new Error('Das Backend hat keine HTML-Seite zurückgegeben.');
+        this.status = `Backend erreichbar · Axess HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
+        this.details = `${payload.contentType ?? 'Content-Type unbekannt'} · ${payload.html.length.toLocaleString()} Zeichen HTML`;
+        this.response = payload.html.slice(0, 5000) + (payload.html.length > 5000 ? '\\n\\n… Ausgabe gekürzt …' : '');
+      }
     } catch (error) {
       this.status = 'Fehler beim Abruf';
       this.response = error instanceof Error ? error.message : String(error);
