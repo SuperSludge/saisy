@@ -37,13 +37,6 @@ const GOLM: SkiArea = { id: 'golm', name: 'Golm', countryCode: 'AT', currency: '
       <h1>saisy</h1>
       <p class="subtitle">Ski Cost Optimizer</p>
       <section>
-        <h2>Backend-Verbindung</h2>
-        <label for="worker-url">Cloudflare-Worker-URL</label>
-        <input id="worker-url" type="url" inputmode="url" autocomplete="url"
-          [value]="workerUrl" (input)="workerUrl = $any($event.target).value">
-        <button (click)="loadAxessPage()" [disabled]="loading">Axess-Seite testen</button>
-      </section>
-      <section>
         <h2>Axess-Zugang</h2>
         <p class="hint">WTP-Nummer einmal vollständig eingeben, z. B. als drei Teile mit Bindestrichen getrennt. saisy merkt sie auf diesem Gerät im Browser. An Axess werden weiterhin drei getrennte Felder übertragen.</p>
         <label for="wtp">WTP-Nummer</label>
@@ -133,7 +126,7 @@ const GOLM: SkiArea = { id: 'golm', name: 'Golm', countryCode: 'AT', currency: '
   `
 })
 export class AppComponent {
-  workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
+  private readonly workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
   wtpCombined = '';
   private readonly wtpStorageKey = 'saisy.axess.wtp';
   private readonly tariffStorageKey = 'saisy.tariffs.golm';
@@ -235,8 +228,6 @@ export class AppComponent {
     return `${day}.${month}.${year}`;
   }
 
-  async loadAxessPage(): Promise<void> { await this.requestAxess('GET'); }
-
   async searchAxess(): Promise<void> {
     const parts = this.wtpCombined.trim().split(/[-–—/|\\s]+/).filter(Boolean);
     if (parts.length !== 3 || parts[0].length > 8 || parts[1].length > 3 || parts[2].length > 3) {
@@ -244,51 +235,33 @@ export class AppComponent {
       this.details = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
       return;
     }
-    await this.requestAxess('POST', parts);
+    await this.requestAxess(parts);
   }
 
-  private async requestAxess(method: 'GET' | 'POST', wtpParts?: string[]): Promise<void> {
-    let baseUrl = this.workerUrl.trim();
-    while (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
-    try {
-      if (new URL(baseUrl).protocol !== 'https:') throw new Error();
-    } catch {
-      this.status = 'Ungültige Worker-URL';
-      this.details = 'Bitte eine vollständige https://-Adresse eintragen.';
-      return;
-    }
+  private async requestAxess(wtpParts: string[]): Promise<void> {
     this.loading = true;
-    this.status = method === 'POST' ? 'Suche bei Axess läuft ...' : 'Rufe Axess-Seite ab ...';
+    this.status = 'Suche bei Axess läuft ...';
     this.details = '';
     this.response = '';
     this.days = [];
     this.overviewRecordCount = 0;
     this.truncated = false;
     try {
-      const result = await fetch(`${baseUrl}/api/axess/golm/search`, {
-        method,
-        headers: { Accept: 'application/json', ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
-        ...(method === 'POST' ? {
-          body: JSON.stringify({ chipId: wtpParts![0], chipIdCrc: wtpParts![1], acceptId: wtpParts![2] })
-        } : {})
+      const result = await fetch(`${this.workerUrl}/api/axess/golm/search`, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chipId: wtpParts[0], chipIdCrc: wtpParts[1], acceptId: wtpParts[2] })
       });
       const payload = await result.json() as AxessProxyResponse;
       if (!result.ok) throw new Error(payload.error ?? `Backend HTTP ${result.status}`);
-      if (method === 'POST') {
-        if (!Array.isArray(payload.days)) throw new Error(payload.error ?? 'Keine Skitage vom Backend erhalten.');
-        this.days = payload.days;
-        this.overviewRecordCount = payload.overviewRecordCount ?? 0;
-        this.truncated = payload.truncated ?? false;
-        this.status = `Axess erfolgreich gelesen · HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
-        const parsed = this.days.filter(day => day.detailStatus === 'parsed').length;
-        this.details = `${parsed} von ${this.days.length} Tagesdetailseiten vollständig ausgewertet.`;
-        if (!parsed) this.response = payload.error ?? 'Die Detailseiten konnten noch nicht anhand ihrer Tabellenstruktur ausgewertet werden.';
-      } else {
-        if (typeof payload.html !== 'string') throw new Error('Das Backend hat keine HTML-Seite zurückgegeben.');
-        this.status = `Backend erreichbar · Axess HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
-        this.details = `${payload.contentType ?? 'Content-Type unbekannt'} · ${payload.html.length.toLocaleString()} Zeichen HTML`;
-        this.response = payload.html.slice(0, 5000) + (payload.html.length > 5000 ? ' [Ausgabe gekürzt]' : '');
-      }
+      if (!Array.isArray(payload.days)) throw new Error(payload.error ?? 'Keine Skitage vom Backend erhalten.');
+      this.days = payload.days;
+      this.overviewRecordCount = payload.overviewRecordCount ?? 0;
+      this.truncated = payload.truncated ?? false;
+      this.status = `Axess erfolgreich gelesen · HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
+      const parsed = this.days.filter(day => day.detailStatus === 'parsed').length;
+      this.details = `${parsed} von ${this.days.length} Tagesdetailseiten vollständig ausgewertet.`;
+      if (!parsed) this.response = payload.error ?? 'Die Detailseiten konnten noch nicht anhand ihrer Tabellenstruktur ausgewertet werden.';
     } catch (error) {
       this.status = 'Fehler beim Abruf';
       this.response = error instanceof Error ? error.message : String(error);
