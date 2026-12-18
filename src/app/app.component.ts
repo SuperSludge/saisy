@@ -1,19 +1,10 @@
 import { Component } from '@angular/core';
-import { calculateDayPrice, cheapestDayPrice, type TariffQuote } from '../core/pricing/price-calculator';
-import { WILD_PASS_AREAS } from '../core/pricing/tariff-catalog';
+import type { LiftRide, SkiAreaVisit, SkiDay } from '../core/models/lift-ride';
+import { SkiTariffService } from '../core/pricing/ski-tariff.service';
+import type { SkiAreaVisitResult } from '../core/pricing/ski-area-tariff-calculator';
 
-interface AxessRide {
-  timestamp: string;
-  liftId: string | null;
-  liftName: string | null;
-  verticalMetres: number | null;
-  durationSeconds: number | null;
-}
-interface AxessDay {
-  date: string;
-  rides: AxessRide[];
-  totalVerticalMetres: number;
-  detailStatus: 'parsed' | 'no-rides-found' | 'fetch-failed';
+interface AxessDay extends SkiDay {
+  readonly detailStatus: 'parsed' | 'no-rides-found' | 'fetch-failed';
 }
 interface AxessProxyResponse {
   upstreamStatus?: number;
@@ -25,7 +16,11 @@ interface AxessProxyResponse {
   htmlPreview?: string;
   error?: string;
 }
-
+interface PricedVisit {
+  readonly skiAreaId: string;
+  readonly rides: readonly LiftRide[];
+  readonly pricing: SkiAreaVisitResult;
+}
 
 @Component({
   selector: 'app-root',
@@ -46,22 +41,13 @@ interface AxessProxyResponse {
         </button>
       </section>
       <section>
-        <h2>WildPass-Tarifkatalog</h2>
-        <p class="hint">Tarife Winter 2026/27. Nur offiziell veröffentlichte Festpreise werden in die Berechnung übernommen. Dynamische Shoppreise und nicht verifizierte Preise bleiben offen.</p>
-        @for (area of skiAreas; track area.id) {
-          <article class="day-result">
-            <h3>{{ area.name }}</h3>
-            @if (area.note) { <p class="hint">{{ area.note }}</p> }
-            @for (ticket of area.tickets; track ticket.kind) {
-              <div class="ride-result">
-                <span>{{ ticket.label }}</span>
-                <span>{{ ticket.price === null ? (ticket.status === 'dynamic' ? 'dynamischer Preis' : ticket.status === 'not-applicable' ? 'nicht als Skitarif anwendbar' : 'Preis nicht verifiziert') : formatPrice(ticket.price, 'EUR') }} <small>{{ ticket.status === 'published' ? 'offizielle Preisliste' : ticket.status === 'dynamic' ? 'Webshop – tagesabhängig' : ticket.status === 'not-applicable' ? 'kein Skipass' : 'kein verifizierter Preis' }}</small>
-                <a [href]="ticket.sourceUrl" target="_blank" rel="noopener noreferrer">Quelle</a>
-                @if (ticket.note) { <p class="hint">{{ ticket.note }}</p> }</span>
-              </div>
-            }
-          </article>
-        }
+        <h2>Tarifmodell</h2>
+        <p class="hint">Silvretta Montafon: vereinfachte Modellpreise (Mittelwert plus 5 €). Der historische Preissnapshot wird nicht für die Berechnung verwendet.</p>
+        <div class="ride-result"><span>1-Tageskarte</span><strong>75,60 €</strong></div>
+        <div class="ride-result"><span>Nachmittagskarte ab 11:30</span><strong>73,81 €</strong></div>
+        <div class="ride-result"><span>Nachmittagskarte ab 12:30</span><strong>53,16 €</strong></div>
+        <div class="ride-result"><span>Stundenkarte vor Rückerstattung</span><strong>87,96 €</strong></div>
+        <p class="hint">Stundenkarte: ab zwei Axess-Einträgen. Rückgabe wird mit 30 Minuten nach dem letzten Eintrag geschätzt; die Rückerstattung wird abhängig von der geschätzten Nutzungsdauer abgezogen.</p>
       </section>
       <section>
         <h2>Ergebnis</h2>
@@ -74,27 +60,29 @@ interface AxessProxyResponse {
           @for (day of days; track day.date) {
             <article class="day-result">
               <h3>{{ formatDate(day.date) }}</h3>
-              <p>{{ day.rides.length }} Liftfahrten · {{ day.totalVerticalMetres.toLocaleString('de-AT') }} gemeldete Höhenmeter (optional)</p>
               @if (day.detailStatus !== 'parsed') {
                 <p class="hint">Detailseite nicht auswertbar – vorläufiger Wert aus der Übersicht. Preisberechnung daher nur vorläufig.</p>
               }
-              @if (cheapestFor(day); as best) {
-                <p><strong>Günstigster Tarif: {{ best.tariff.name }} · {{ formatPrice(best.totalPrice, best.currency) }}</strong></p>
-              } @else {
-                <p class="hint">Kein hinterlegter Tarif deckt diesen Skitag vollständig ab.</p>
-              }
-              @for (quote of quotesFor(day); track quote.tariff.id) {
-                @if (quote.eligible) {
-                  <div class="ride-result"><span>{{ quote.tariff.name }}</span><strong>{{ formatPrice(quote.totalPrice, quote.currency) }}</strong></div>
+              @for (visit of pricedVisitsFor(day); track visit.skiAreaId) {
+                <h4>{{ areaName(visit.skiAreaId) }}</h4>
+                <p>{{ visit.rides.length }} erfasste Axess-Einträge</p>
+                @if (visit.pricing.cheapest; as best) {
+                  <p><strong>Günstigster Tarif: {{ best.tariff.name }} · {{ formatPrice(best.totalPrice, best.currency) }}</strong></p>
                 } @else {
-                  <p class="hint">{{ quote.tariff.name }}: {{ quote.reason }}</p>
+                  <p class="hint">Für dieses Skigebiet ist kein berechenbarer Tarif hinterlegt.</p>
                 }
-              }
-              @for (ride of day.rides; track $index) {
-                <div class="ride-result">
-                  <span>{{ ride.timestamp.slice(11, 16) }} · {{ ride.liftName ?? 'Unbekannter Lift' }}</span>
-                  <span>{{ ride.verticalMetres === null ? '—' : ride.verticalMetres.toLocaleString('de-AT') + ' hm' }}</span>
-                </div>
+                @for (quote of visit.pricing.quotes; track quote.tariff.id) {
+                  <div class="ride-result">
+                    <span>{{ quote.tariff.name }}{{ quote.reason ? ' · ' + quote.reason : '' }}</span>
+                    <strong>{{ formatPrice(quote.totalPrice, quote.currency) }}</strong>
+                  </div>
+                }
+                @for (ride of visit.rides; track $index) {
+                  <div class="ride-result">
+                    <span>{{ ride.timestamp.slice(11, 16) }} · {{ ride.liftName ?? 'Unbekannter Lift' }} ({{ ride.liftId ?? 'ohne Lift-ID' }})</span>
+                    <span>{{ ride.verticalMetres === null ? '—' : ride.verticalMetres.toLocaleString('de-AT') + ' hm' }}</span>
+                  </div>
+                }
               }
             </article>
           }
@@ -106,14 +94,15 @@ interface AxessProxyResponse {
 })
 export class AppComponent {
   private readonly workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
-  wtpCombined = '';
   private readonly wtpStorageKey = 'saisy.axess.wtp';
+  wtpCombined = '';
   loading = false;
   days: AxessDay[] = [];
   overviewRecordCount = 0;
   truncated = false;
-  readonly skiAreas = WILD_PASS_AREAS;
-  private readonly tariffs = WILD_PASS_TARIFFS;
+  status = 'Noch keine Anfrage durchgeführt.';
+  details = '';
+  response = '';
 
   constructor(private readonly tariffService: SkiTariffService) {
     try {
@@ -131,23 +120,53 @@ export class AppComponent {
     } catch { /* Browser storage may be unavailable. */ }
   }
 
-  quotesFor(day: AxessDay): readonly TariffQuote[] {
-    // The current Axess adapter reads Golm only. Never compare a Golm day
-    // against tariffs from a different WildPass area.
-    return calculateDayPrice(day, this.tariffs.filter(tariff => tariff.skiArea.id === 'golm'));
+  /**
+   * The current Axess history endpoint is shared, but SM lift IDs carry the
+   * "SM-" prefix. Keep unknown/non-SM records in the existing Golm bucket
+   * rather than accidentally pricing them with the Silvretta Montafon rules.
+   */
+  private skiAreaIdForRide(ride: LiftRide): string {
+    return ride.liftId?.startsWith('SM-') ? 'silvretta-montafon' : 'golm';
   }
 
-  cheapestFor(day: AxessDay): TariffQuote | null {
-    return cheapestDayPrice(this.quotesFor(day));
+  private visitsFor(day: AxessDay): SkiAreaVisit[] {
+    const grouped = new Map<string, LiftRide[]>();
+    for (const visit of day.visits) {
+      for (const ride of visit.rides) {
+        const skiAreaId = this.skiAreaIdForRide(ride);
+        const rides = grouped.get(skiAreaId) ?? [];
+        rides.push(ride);
+        grouped.set(skiAreaId, rides);
+      }
+    }
+    return [...grouped.entries()].map(([skiAreaId, rides]) => ({
+      skiAreaId,
+      rides,
+      totalVerticalMetres: rides.reduce((sum, ride) => sum + (ride.verticalMetres ?? 0), 0)
+    }));
+  }
+
+  pricedVisitsFor(day: AxessDay): PricedVisit[] {
+    const skiDay: SkiDay = { date: day.date, visits: this.visitsFor(day) };
+    const result = this.tariffService.calculateDay(skiDay);
+    return skiDay.visits.map((visit, index) => ({
+      skiAreaId: visit.skiAreaId,
+      rides: visit.rides,
+      pricing: result.visits[index]
+    }));
+  }
+
+  areaName(skiAreaId: string): string {
+    switch (skiAreaId) {
+      case 'silvretta-montafon': return 'Silvretta Montafon';
+      case 'golm': return 'Golm (Zuordnung noch nicht spezifisch geprüft)';
+      default: return skiAreaId;
+    }
   }
 
   formatPrice(price: number, currency: string): string {
     return new Intl.NumberFormat('de-AT', { style: 'currency', currency }).format(price);
   }
-
-  status = 'Noch keine Anfrage durchgeführt.';
-  details = '';
-  response = '';
 
   formatDate(value: string): string {
     const [year, month, day] = value.split('-');
