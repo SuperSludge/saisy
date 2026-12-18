@@ -4,11 +4,11 @@ interface Env {
 
 const AXESS_SEARCH_URL = 'https://kv.axess-ag.at/golm/de/search.php';
 
-function corsHeaders(origin: string, allowedOrigin: string): HeadersInit {
+function corsHeaders(origin: string, allowedOrigin: string): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin === allowedOrigin ? origin : 'null',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Accept, Content-Type',
     'Vary': 'Origin'
   };
 }
@@ -28,17 +28,18 @@ export default {
       return Response.json({ error: 'Origin not allowed.' }, { status: 403, headers });
     }
 
-    if (url.pathname === '/health') {
+    if (url.pathname === '/health' && request.method === 'GET') {
       return Response.json({ status: 'ok' }, { headers });
     }
 
     if (url.pathname === '/api/axess/golm/search' && request.method === 'GET') {
       try {
         const upstream = await fetch(AXESS_SEARCH_URL, {
-          headers: { 'Accept': 'text/html' },
+          headers: { Accept: 'text/html' },
           redirect: 'follow'
         });
         const html = await upstream.text();
+
         return Response.json({
           upstreamStatus: upstream.status,
           upstreamStatusText: upstream.statusText,
