@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { calculateDayPrice, cheapestDayPrice, type TariffQuote } from '../core/pricing/price-calculator';
-import type { Tariff, TariffKind } from '../core/pricing/tariff';
-import type { SkiArea } from '../core/models/ski-area';
+import { WILD_PASS_TARIFFS, WILD_PASS_AREAS } from '../core/pricing/tariff-catalog';
 
 interface AxessRide {
   timestamp: string;
@@ -27,7 +26,6 @@ interface AxessProxyResponse {
   error?: string;
 }
 
-const GOLM: SkiArea = { id: 'golm', name: 'Golm', countryCode: 'AT', currency: 'EUR' };
 
 @Component({
   selector: 'app-root',
@@ -48,40 +46,19 @@ const GOLM: SkiArea = { id: 'golm', name: 'Golm', countryCode: 'AT', currency: '
         </button>
       </section>
       <section>
-        <h2>Tarife für Golm</h2>
-        <p class="hint">Trage verifizierte Preise und Gültigkeiten ein. Die Tarife werden nur lokal auf diesem Gerät gespeichert. Stunden- und Halbtagestickets benötigen eine Dauer in Minuten. Einzelfahrten werden pro erfasster Liftfahrt berechnet.</p>
-        <label for="tariff-name">Tarifname</label>
-        <input id="tariff-name" [value]="tariffName" (input)="tariffName = $any($event.target).value" placeholder="z. B. Tageskarte">
-        <label for="tariff-kind">Tarifart</label>
-        <select id="tariff-kind" [value]="tariffKind" (change)="tariffKind = $any($event.target).value">
-          <option value="single-ride">Einzelfahrt</option>
-          <option value="hourly">Stundenkarte</option>
-          <option value="half-day">Halbtag</option>
-          <option value="day">Tageskarte</option>
-        </select>
-        <label for="tariff-price">Preis in Euro</label>
-        <input id="tariff-price" type="number" min="0" step="0.01" inputmode="decimal"
-          [value]="tariffPrice" (input)="tariffPrice = $any($event.target).value" placeholder="0,00">
-        @if (tariffKind === 'hourly' || tariffKind === 'half-day') {
-          <label for="tariff-duration">Gültigkeitsdauer in Minuten</label>
-          <input id="tariff-duration" type="number" min="1" step="1" inputmode="numeric"
-            [value]="tariffDuration" (input)="tariffDuration = $any($event.target).value" placeholder="z. B. 180">
-        }
-        <label for="tariff-from">Gültig ab (optional)</label>
-        <input id="tariff-from" type="date" [value]="tariffValidFrom" (input)="tariffValidFrom = $any($event.target).value">
-        <label for="tariff-to">Gültig bis (optional)</label>
-        <input id="tariff-to" type="date" [value]="tariffValidTo" (input)="tariffValidTo = $any($event.target).value">
-        <button (click)="addTariff()">Tarif hinzufügen</button>
-        @if (tariffs.length) {
-          <h3>Hinterlegte Tarife</h3>
-          @for (tariff of tariffs; track tariff.id) {
-            <div class="ride-result">
-              <span>{{ tariff.name }} · {{ tariff.price.toFixed(2) }} €</span>
-              <button (click)="removeTariff(tariff.id)">Entfernen</button>
-            </div>
-          }
-        } @else {
-          <p class="hint">Noch keine Preise hinterlegt – deshalb kann noch kein Tagespreis berechnet werden.</p>
+        <h2>WildPass-Tarifkatalog</h2>
+        <p class="hint">Erwachsenenpreise für die Wintersaison 2026/27. Vorläufige Schätzwerte sind ausdrücklich markiert. Verifizierte bzw. beobachtete Preise werden später automatisch ergänzt.</p>
+        @for (area of skiAreas; track area.id) {
+          <article class="day-result">
+            <h3>{{ area.name }}</h3>
+            @if (area.note) { <p class="hint">{{ area.note }}</p> }
+            @for (ticket of area.tickets; track ticket.kind) {
+              <div class="ride-result">
+                <span>{{ ticket.label }}</span>
+                <span>{{ formatPrice(ticket.price, 'EUR') }} <small>{{ ticket.status === 'published' ? 'veröffentlicht' : ticket.status === 'observed-max' ? 'beobachteter Höchstpreis' : 'Schätzwert' }}</small></span>
+              </div>
+            }
+          </article>
         }
       </section>
       <section>
@@ -129,24 +106,16 @@ export class AppComponent {
   private readonly workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
   wtpCombined = '';
   private readonly wtpStorageKey = 'saisy.axess.wtp';
-  private readonly tariffStorageKey = 'saisy.tariffs.golm';
   loading = false;
   days: AxessDay[] = [];
   overviewRecordCount = 0;
   truncated = false;
-  tariffs: Tariff[] = [];
-  tariffName = '';
-  tariffKind: TariffKind = 'day';
-  tariffPrice = '';
-  tariffDuration = '';
-  tariffValidFrom = '';
-  tariffValidTo = '';
+  readonly skiAreas = WILD_PASS_AREAS;
+  private readonly tariffs = WILD_PASS_TARIFFS;
 
   constructor() {
     try {
       this.wtpCombined = localStorage.getItem(this.wtpStorageKey) ?? '';
-      const saved = localStorage.getItem(this.tariffStorageKey);
-      if (saved) this.tariffs = JSON.parse(saved) as Tariff[];
     } catch {
       // Browser storage may be unavailable; in-memory operation remains possible.
     }
@@ -160,55 +129,10 @@ export class AppComponent {
     } catch { /* Browser storage may be unavailable. */ }
   }
 
-  addTariff(): void {
-    const price = Number(this.tariffPrice.replace(',', '.'));
-    const duration = this.tariffDuration.trim() ? Number(this.tariffDuration) : null;
-    if (!this.tariffName.trim() || !Number.isFinite(price) || price < 0) {
-      this.status = 'Tarif nicht gespeichert';
-      this.details = 'Bitte Tarifname und einen gültigen Preis eingeben.';
-      return;
-    }
-    if ((this.tariffKind === 'hourly' || this.tariffKind === 'half-day') &&
-        (!duration || !Number.isInteger(duration) || duration < 1)) {
-      this.status = 'Tarif nicht gespeichert';
-      this.details = 'Für Stunden- und Halbtagestickets bitte eine gültige Dauer in Minuten eintragen.';
-      return;
-    }
-    const tariff: Tariff = {
-      id: `golm-${Date.now()}-${this.tariffs.length}`,
-      skiArea: GOLM,
-      name: this.tariffName.trim(),
-      kind: this.tariffKind,
-      price,
-      currency: 'EUR',
-      validFrom: this.tariffValidFrom || null,
-      validTo: this.tariffValidTo || null,
-      durationMinutes: duration,
-      validFromTime: null,
-      validToTime: null,
-      coveredLiftIds: null
-    };
-    this.tariffs = [...this.tariffs, tariff];
-    this.persistTariffs();
-    this.tariffName = '';
-    this.tariffPrice = '';
-    this.tariffDuration = '';
-    this.status = 'Tarif gespeichert';
-    this.details = 'Der Tarif wird ab sofort bei allen geladenen Skitagen berücksichtigt.';
-  }
-
-  removeTariff(id: string): void {
-    this.tariffs = this.tariffs.filter(tariff => tariff.id !== id);
-    this.persistTariffs();
-  }
-
-  private persistTariffs(): void {
-    try { localStorage.setItem(this.tariffStorageKey, JSON.stringify(this.tariffs)); }
-    catch { this.status = 'Tarif nur für diese Sitzung gespeichert'; }
-  }
-
   quotesFor(day: AxessDay): readonly TariffQuote[] {
-    return calculateDayPrice(day, this.tariffs);
+    // The current Axess adapter reads Golm only. Never compare a Golm day
+    // against tariffs from a different WildPass area.
+    return calculateDayPrice(day, this.tariffs.filter(tariff => tariff.skiArea.id === 'golm'));
   }
 
   cheapestFor(day: AxessDay): TariffQuote | null {
