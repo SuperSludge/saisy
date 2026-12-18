@@ -24,16 +24,11 @@ interface AxessProxyResponse {
       </section>
       <section>
         <h2>Axess-Zugang</h2>
-        <p class="hint">Die drei WTP-Felder werden getrennt übertragen und nicht im Repository gespeichert.</p>
-        <label for="wtp1">WTP-Feld 1</label>
-        <input id="wtp1" type="text" maxlength="8" autocomplete="off" [value]="wtp1"
-          (input)="wtp1 = $any($event.target).value">
-        <label for="wtp2">WTP-Feld 2</label>
-        <input id="wtp2" type="text" maxlength="3" autocomplete="off" [value]="wtp2"
-          (input)="wtp2 = $any($event.target).value">
-        <label for="wtp3">WTP-Feld 3</label>
-        <input id="wtp3" type="text" maxlength="3" autocomplete="off" [value]="wtp3"
-          (input)="wtp3 = $any($event.target).value">
+        <p class="hint">WTP-Nummer einmal vollständig eingeben, z. B. als drei Teile mit Bindestrichen getrennt. saisy merkt sie auf diesem Gerät im Browser. An Axess werden weiterhin drei getrennte Felder übertragen.</p>
+        <label for="wtp">WTP-Nummer</label>
+        <input id="wtp" name="wtp-number" type="text" inputmode="text" autocomplete="on"
+          autocapitalize="off" spellcheck="false" placeholder="8 Zeichen – 3 Zeichen – 3 Zeichen"
+          [value]="wtpCombined" (input)="updateWtp($any($event.target).value)">
         <button (click)="searchAxess()" [disabled]="loading">
           {{ loading ? 'Suche läuft ...' : 'Axess-Ticket suchen' }}
         </button>
@@ -49,10 +44,27 @@ interface AxessProxyResponse {
 })
 export class AppComponent {
   workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
-  wtp1 = '';
-  wtp2 = '';
-  wtp3 = '';
+  wtpCombined = '';
+  private readonly wtpStorageKey = 'saisy.axess.wtp';
   loading = false;
+
+  constructor() {
+    try {
+      this.wtpCombined = localStorage.getItem(this.wtpStorageKey) ?? '';
+    } catch {
+      // Browser storage may be unavailable; the input still works for this session.
+    }
+  }
+
+  updateWtp(value: string): void {
+    this.wtpCombined = value;
+    try {
+      if (value.trim()) localStorage.setItem(this.wtpStorageKey, value.trim());
+      else localStorage.removeItem(this.wtpStorageKey);
+    } catch {
+      // Keep the value in memory if browser storage is unavailable.
+    }
+  }
   status = 'Noch keine Anfrage durchgeführt.';
   details = '';
   response = '';
@@ -62,15 +74,16 @@ export class AppComponent {
   }
 
   async searchAxess(): Promise<void> {
-    if (!this.wtp1.trim() || !this.wtp2.trim() || !this.wtp3.trim()) {
-      this.status = 'WTP-Daten unvollständig';
-      this.details = 'Bitte alle drei Felder ausfüllen.';
+    const parts = this.wtpCombined.trim().split(/[-–—/|\s]+/).filter(Boolean);
+    if (parts.length !== 3 || parts[0].length > 8 || parts[1].length > 3 || parts[2].length > 3) {
+      this.status = 'WTP-Nummer ungültig';
+      this.details = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
       return;
     }
-    await this.requestAxess('POST');
+    await this.requestAxess('POST', parts);
   }
 
-  private async requestAxess(method: 'GET' | 'POST'): Promise<void> {
+  private async requestAxess(method: 'GET' | 'POST', wtpParts?: string[]): Promise<void> {
     const baseUrl = this.workerUrl.trim().replace(/\/+$/, '');
     try {
       if (new URL(baseUrl).protocol !== 'https:') throw new Error();
@@ -92,7 +105,7 @@ export class AppComponent {
           ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {})
         },
         ...(method === 'POST' ? {
-          body: JSON.stringify({ chipId: this.wtp1, chipIdCrc: this.wtp2, acceptId: this.wtp3 })
+          body: JSON.stringify({ chipId: wtpParts![0], chipIdCrc: wtpParts![1], acceptId: wtpParts![2] })
         } : {})
       });
       const payload = await result.json() as AxessProxyResponse;
