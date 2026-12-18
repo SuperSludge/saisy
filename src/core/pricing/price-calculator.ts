@@ -1,4 +1,4 @@
-import type { SkiDay, LiftRide } from '../models/lift-ride';
+import type { SkiAreaVisit, LiftRide } from '../models/lift-ride';
 import type { Tariff } from './tariff';
 
 export interface TariffQuote {
@@ -46,13 +46,10 @@ function durationFits(rides: readonly LiftRide[], durationMinutes: number): bool
   return Math.max(...validTimes) - Math.min(...validTimes) <= durationMinutes * 60_000;
 }
 
-/**
- * Calculates every configured ticket option for one ski day.
- * Elevation and ride duration are deliberately not used: only access events,
- * their timestamps and lift IDs determine whether a ticket covers the day.
- */
-export function calculateDayPrice(
-  day: SkiDay,
+/** Calculates every configured ticket option for one visit to one ski area. */
+export function calculateVisitPrice(
+  date: string,
+  visit: SkiAreaVisit,
   tariffs: readonly Tariff[]
 ): readonly TariffQuote[] {
   return tariffs.map(tariff => {
@@ -60,39 +57,32 @@ export function calculateDayPrice(
       tariff, totalPrice: 0, currency: tariff.currency, eligible: false, reason
     });
 
-    if (!day.rides.length) return reject('Keine Liftfahrten für diesen Skitag vorhanden.');
+    if (!visit.rides.length) return reject('Keine Liftfahrten für diesen Skigebietsbesuch vorhanden.');
     if (!Number.isFinite(tariff.price) || tariff.price < 0) return reject('Tarifpreis ist ungültig.');
-    if (!dateIsValid(day.date, tariff)) return reject('Tarif am Skitag nicht gültig.');
-    if (!ridesFitLifts(day.rides, tariff)) return reject('Nicht alle erfassten Lifte sind im Tarif enthalten.');
-    if (!ridesFitTimeWindow(day.rides, tariff)) return reject('Mindestens eine Liftfahrt liegt außerhalb der Tarifzeit.');
+    if (!dateIsValid(date, tariff)) return reject('Tarif am Skitag nicht gültig.');
+    if (!ridesFitLifts(visit.rides, tariff)) return reject('Nicht alle erfassten Lifte sind im Tarif enthalten.');
+    if (!ridesFitTimeWindow(visit.rides, tariff)) return reject('Mindestens eine Liftfahrt liegt außerhalb der Tarifzeit.');
 
     if (tariff.kind === 'single-ride') {
       return {
         tariff,
-        totalPrice: tariff.price * day.rides.length,
+        totalPrice: tariff.price * visit.rides.length,
         currency: tariff.currency,
         eligible: true,
-        reason: `${day.rides.length} Einzelfahrten × ${tariff.price.toFixed(2)} ${tariff.currency}`
+        reason: `${visit.rides.length} Einzelfahrten × ${tariff.price.toFixed(2)} ${tariff.currency}`
       };
     }
 
-    if (tariff.durationMinutes !== null && !durationFits(day.rides, tariff.durationMinutes)) {
+    if (tariff.durationMinutes !== null && !durationFits(visit.rides, tariff.durationMinutes)) {
       return reject('Der Zeitraum zwischen erster und letzter Liftfahrt überschreitet die Ticketdauer.');
     }
 
-    return {
-      tariff,
-      totalPrice: tariff.price,
-      currency: tariff.currency,
-      eligible: true,
-      reason: null
-    };
+    return { tariff, totalPrice: tariff.price, currency: tariff.currency, eligible: true, reason: null };
   });
 }
 
-/** Returns the cheapest eligible quote, or null if no configured tariff covers the day. */
-export function cheapestDayPrice(quotes: readonly TariffQuote[]): TariffQuote | null {
-  return quotes
-    .filter(quote => quote.eligible)
+/** Returns the cheapest eligible quote, or null if no configured tariff covers the visit. */
+export function cheapestVisitPrice(quotes: readonly TariffQuote[]): TariffQuote | null {
+  return quotes.filter(quote => quote.eligible)
     .sort((a, b) => a.totalPrice - b.totalPrice)[0] ?? null;
 }
