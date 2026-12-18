@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import type { LiftRide, SkiAreaVisit, SkiDay } from '../core/models/lift-ride';
 import { SkiTariffService } from '../core/pricing/ski-tariff.service';
-import type { SkiAreaVisitResult } from '../core/pricing/ski-area-tariff-calculator';
+import type { SkiAreaVisitResult, SkiDayResult } from '../core/pricing/ski-area-tariff-calculator';
 
 interface AxessDay extends SkiDay {
   readonly detailStatus: 'parsed' | 'no-rides-found' | 'fetch-failed';
@@ -60,6 +60,11 @@ interface PricedVisit {
           @for (day of days; track day.date) {
             <article class="day-result">
               <h3>{{ formatDate(day.date) }}</h3>
+              @if (dayResultFor(day).totalPrice !== null) {
+                <p><strong>Gesamtkosten: {{ formatPrice(dayResultFor(day).totalPrice!, 'EUR') }}</strong></p>
+              } @else {
+                <p class="hint">Gesamtkosten nicht vollständig berechenbar (mindestens ein Skigebiet ohne Tarif).</p>
+              }
               @if (day.detailStatus !== 'parsed') {
                 <p class="hint">Detailseite nicht auswertbar – vorläufiger Wert aus der Übersicht. Preisberechnung daher nur vorläufig.</p>
               }
@@ -144,6 +149,11 @@ export class AppComponent {
       rides,
       totalVerticalMetres: rides.reduce((sum, ride) => sum + (ride.verticalMetres ?? 0), 0)
     }));
+  }
+
+  dayResultFor(day: AxessDay): SkiDayResult {
+    const skiDay: SkiDay = { date: day.date, visits: this.visitsFor(day) };
+    return this.tariffService.calculateDay(skiDay);
   }
 
   pricedVisitsFor(day: AxessDay): PricedVisit[] {
