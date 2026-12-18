@@ -1,4 +1,5 @@
-import type { SkiAreaVisit, SkiDay } from '../models/lift-ride';
+import { InjectionToken } from '@angular/core';
+import type { SkiAreaVisit } from '../models/lift-ride';
 import type { TariffQuote } from './price-calculator';
 
 export interface SkiAreaVisitResult {
@@ -11,7 +12,7 @@ export interface SkiAreaVisitResult {
 export interface SkiDayResult {
   readonly date: string;
   readonly visits: readonly SkiAreaVisitResult[];
-  /** Null if at least one visit has no supported, calculable ticket option. */
+  /** Null unless every visit has a calculable ticket option. */
   readonly totalPrice: number | null;
   readonly currency: string;
 }
@@ -22,7 +23,5 @@ export interface SkiAreaTariffCalculator {
 }
 
 /** Multi-provider token: each ski-area calculator is registered through Angular DI. */
-import { InjectionToken } from '@angular/core';
-
 export const SKI_AREA_TARIFF_CALCULATORS =
   new InjectionToken<readonly SkiAreaTariffCalculator[]>('SKI_AREA_TARIFF_CALCULATORS');
