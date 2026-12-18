@@ -9,16 +9,16 @@ Axess parsing live under `src/core` and remain independent of Cloudflare.
 2. Create a Worker named `saisy-axess-proxy`.
 3. Deploy this source with Wrangler or the Cloudflare dashboard.
 4. Keep `FRONTEND_ORIGIN` set to `https://supersludge.github.io`.
-5. Configure the Worker URL in the Angular frontend.
+5. The frontend uses the deployed Worker URL as a constant.
 
-## Endpoints
+## Endpoint
 
-- `GET /health` — health check.
-- `GET /api/axess/golm/search` — fetches the Axess search page server-side
-  and returns its HTML inside JSON to avoid browser CORS restrictions.
+- `POST /api/axess/golm/search` — submits the three WTP fields to Axess,
+  reads the usage overview and fetches the individual ski-day details.
+- `OPTIONS` — browser CORS preflight for the POST request.
 
-The endpoint is read-only for now. The three WTP fields are not transmitted
-or stored until the real Axess form and session behavior have been inspected.
+The temporary GET endpoint that returned the Axess search page for manual
+testing has been removed. The Worker does not persist WTP access values.
 Never log access values.
 
 ## Local development
