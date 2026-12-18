@@ -58,9 +58,9 @@ const areas: readonly WildPassAreaCatalog[] = [
     name: 'Kristberg',
     note: 'Der offizielle Shop führt dynamische Tageskarten und Nachmittagskarten. Die dort angezeigten „ab“-Preise werden nicht als fixer Preis gespeichert.',
     tickets: [
-      { id: 'day', label: '1-Tageskarte Kristberg', kind: 'day', price: null, status: 'dynamic', sourceUrl: 'https://shop.kristbergbahn.at/de/alle-tickets?state=winter&ticket-category=dayTicket', note: 'Offizieller Shop: ab € 46,00; abhängig von Datum und Buchungszeitpunkt.' },
-      { id: 'half-day-1130', label: 'Nachmittagskarte ab 11:30', kind: 'half-day', price: null, status: 'dynamic', sourceUrl: 'https://shop.kristbergbahn.at/de/alle-tickets?state=winter&ticket-category=dayTicket', note: 'Offizieller Shop: ab € 41,50.' },
-      { id: 'half-day-1300', label: 'Nachmittagskarte ab 13:00', kind: 'half-day', price: null, status: 'dynamic', sourceUrl: 'https://shop.kristbergbahn.at/de/alle-tickets?state=winter&ticket-category=dayTicket', note: 'Offizieller Shop: ab € 32,50.' }
+      { id: 'day', label: '1-Tageskarte Kristberg', kind: 'day', price: null, status: 'dynamic', sourceUrl: 'https://shop.kristbergbahn.at/de/alle-tickets?state=winter&ticket-category=dayTicket', note: 'Der offizielle Shop zeigt die Tageskarte; ein verlässlicher fixer 2026/27-Preis wurde aus der öffentlich auslesbaren Produktübersicht nicht übernommen.' },
+      { id: 'half-day-1130', label: 'Nachmittagskarte ab 11:30', kind: 'half-day', price: null, status: 'dynamic', sourceUrl: 'https://shop.kristbergbahn.at/de/alle-tickets?state=winter&ticket-category=dayTicket', note: 'Preis wird im offiziellen Shop nach Auswahl des Produkts/Datums angezeigt; hier nicht als Festpreis übernommen.' },
+      { id: 'half-day-1300', label: 'Nachmittagskarte ab 13:00', kind: 'half-day', price: null, status: 'dynamic', sourceUrl: 'https://shop.kristbergbahn.at/de/alle-tickets?state=winter&ticket-category=dayTicket', note: 'Preis wird im offiziellen Shop nach Auswahl des Produkts/Datums angezeigt; hier nicht als Festpreis übernommen.' }
     ]
   },
   {
@@ -69,7 +69,8 @@ const areas: readonly WildPassAreaCatalog[] = [
     note: 'Kein klassisches alpines Skigebiet. Es gibt aber einen Schlepplift am Silvrettasee mit eigener Preisliste; nur diese Liftprodukte sind als Skitarife erfasst.',
     tickets: [
       { id: 'single', label: 'Schlepplift Silvrettasee – Einzelfahrt', kind: 'single-ride', price: 5.20, status: 'published', sourceUrl: 'https://www.silvretta-bielerhoehe.at/de/preise-service/preise', note: 'Erwachsene, Winterpreise 2026/27.' },
-      { id: 'day', label: 'Schlepplift Silvrettasee – Tageskarte', kind: 'day', price: 32.90, status: 'published', sourceUrl: 'https://www.silvretta-bielerhoehe.at/de/preise-service/preise', note: 'Erwachsene, Winterpreise 2026/27.' },
+      { id: 'day', label: 'Schlepplift Silvrettasee – Tageskarte', kind: 'day', price: 32.90, status: 'published', sourceUrl: 'https://www.silvretta-bielerhoehe.at/de/preise-service/preise', note: 'Erwachsene, Winterpreise 2026/27. Gilt nur für den Schlepplift, nicht für das gesamte Montafon.' },
+      { id: 'silvretta-day', label: 'Silvretta Tageskarte (Vermuntbahn, Tunnelbus, Schlepplift)', kind: 'day', price: 56.00, status: 'published', sourceUrl: 'https://www.silvretta-bielerhoehe.at/de/preise-service/preise', note: 'Erwachsene, Winterpreise 2026/27. Kombiprodukt, nicht mit einer alpinen Skigebiets-Tageskarte verwechseln.' },
       { id: 'half-day', label: 'Schlepplift Silvrettasee – Nachmittagskarte ab 13:00', kind: 'half-day', price: 20.60, status: 'published', sourceUrl: 'https://www.silvretta-bielerhoehe.at/de/preise-service/preise', note: 'Erwachsene, Winterpreise 2026/27.' }
     ]
   },
@@ -78,7 +79,7 @@ const areas: readonly WildPassAreaCatalog[] = [
     name: 'Muttersberg',
     note: 'Bestätigt: keine eigene alpine Skipass-Tageskarte. Der Muttersberg akzeptiert aber den WildPass (Jahres-, Saison- und 2–14-Tage-Karte). Die regulären Berg-/Talfahrten sind Ausflugstarife und keine Einzelfahrten für die Skitag-Berechnung.',
     tickets: [
-      { id: 'excursion', label: 'Berg-/Talfahrt (Ausflug, kein Skipass)', kind: null, price: null, status: 'not-applicable', sourceUrl: 'https://www.muttersberg.at/Betriebszeiten-Preise/Einzelfahrten', note: 'Erwachsene: € 13,70 einfache Fahrt bzw. € 25,00 Berg- und Talfahrt. Nicht als Skitarif verwenden.' }
+      { id: 'excursion', label: 'Berg-/Talfahrt (Ausflug, kein Skipass)', kind: null, price: null, status: 'not-applicable', sourceUrl: 'https://www.muttersberg.at/Betriebszeiten-Preise/Einzelfahrten', note: 'Keine alpine Tageskarte im offiziellen Angebot ersichtlich. Die Bahn nennt Jahres-, Saison- und Mehrtages-WildPass als gültige Partnerkarten.' }
     ]
   },
   {
