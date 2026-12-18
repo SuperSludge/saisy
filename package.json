@@ -1,11 +1,11 @@
-
 {
   "name": "saisy",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "start": "ng serve",
-    "build": "ng build --base-href=/saisy/"
+    "build": "ng build --base-href=/saisy/",
+    "prices:merge": "node scripts/merge-price-observations.mjs"
   },
   "dependencies": {
     "@angular/common": "^20.3.0",
