@@ -109,11 +109,9 @@ export class AppComponent {
   status = 'Noch keine Anfrage durchgeführt.';
   details = '';
   response = '';
+  private readonly skiAreaResolver = new SkiAreaResolver();
 
-  constructor(
-    private readonly tariffService: SkiTariffService,
-    private readonly skiAreaResolver: SkiAreaResolver = new SkiAreaResolver()
-  ) {
+  constructor(private readonly tariffService: SkiTariffService) {
     try {
       this.wtpCombined = localStorage.getItem(this.wtpStorageKey) ?? '';
     } catch {
