@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from './app/app.component';
 import { BrandnertalTariffCalculator } from './core/pricing/areas/brandnertal/brandnertal-tariff-calculator';
+import { GargellenTariffCalculator } from './core/pricing/areas/gargellen/gargellen-tariff-calculator';
 import { GolmTariffCalculator } from './core/pricing/areas/golm/golm-tariff-calculator';
 import { MuttersbergTariffCalculator } from './core/pricing/areas/muttersberg/muttersberg-tariff-calculator';
 import { SilvrettaMontafonTariffCalculator } from './core/pricing/areas/silvretta-montafon/silvretta-montafon-tariff-calculator';
@@ -9,6 +10,7 @@ import { SKI_AREA_TARIFF_CALCULATORS } from './core/pricing/ski-area-tariff-calc
 bootstrapApplication(AppComponent, {
   providers: [
     { provide: SKI_AREA_TARIFF_CALCULATORS, useClass: BrandnertalTariffCalculator, multi: true },
+    { provide: SKI_AREA_TARIFF_CALCULATORS, useClass: GargellenTariffCalculator, multi: true },
     { provide: SKI_AREA_TARIFF_CALCULATORS, useClass: GolmTariffCalculator, multi: true },
     { provide: SKI_AREA_TARIFF_CALCULATORS, useClass: MuttersbergTariffCalculator, multi: true },
     { provide: SKI_AREA_TARIFF_CALCULATORS, useClass: SilvrettaMontafonTariffCalculator, multi: true }
