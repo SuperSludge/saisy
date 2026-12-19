@@ -16,7 +16,7 @@ export class SkiAreaResolver {
 
     const normalized = liftId.trim().toUpperCase();
     const match = this.prefixes.find(({ prefix }) =>
-      normalized === prefix || normalized.startsWith(`${prefix}-`)
+      normalized === prefix || normalized.startsWith(`${prefix}-`) || normalized.startsWith(`${prefix} `)
     );
 
     return match?.skiAreaId ?? null;
