@@ -82,7 +82,7 @@ function timestamp(ride: LiftRide): number | null {
 }
 
 function clockMinutes(ride: LiftRide): number | null {
-  const match = ride.timestamp.match(/T(\\d{2}):(\\d{2})/);
+  const match = ride.timestamp.match(/T(\d{2}):(\d{2})/);
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
@@ -155,19 +155,23 @@ export class GolmTariffCalculator implements SkiAreaTariffCalculator {
     ];
 
     const pointQuote = pointCardQuote(visit);
-    const cheapest = cheapestApplicableTariff(visit, candidates.concat(
+    const allCandidates = candidates.concat(
       pointQuote
         ? [{
             tariff: pointQuote.tariff,
             calculate: () => pointQuote
           }]
         : []
-    ));
+    );
+    const quotes = allCandidates
+      .map(item => item.calculate(visit))
+      .filter((quote): quote is TariffQuote => quote !== null);
+    const cheapest = cheapestApplicableTariff(visit, allCandidates);
 
     return {
       skiAreaId: this.skiAreaId,
       supported: true,
-      quotes: cheapest ? [cheapest] : [],
+      quotes,
       cheapest
     };
   }
