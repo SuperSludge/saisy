@@ -41,7 +41,7 @@ export class MuttersbergTariffCalculator implements SkiAreaTariffCalculator {
       durationMinutes: null,
       validFromTime: null,
       validToTime: null,
-      coveredLiftIds: null
+      coveredLiftNames: null
     };
 
     const quote: TariffQuote = {
