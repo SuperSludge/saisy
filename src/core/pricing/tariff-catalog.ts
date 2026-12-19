@@ -135,6 +135,6 @@ export const WILD_PASS_TARIFFS: readonly Tariff[] = areas.flatMap(area => {
       durationMinutes: ticket.kind === 'hourly' ? 180 : null,
       validFromTime: null,
       validToTime: null,
-      coveredLiftIds: null
+      coveredLiftNames: null
     }));
 });
