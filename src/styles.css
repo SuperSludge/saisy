@@ -75,3 +75,158 @@ pre {
   font-size: 12px;
   color: #334155;
 }
+
+.season-dashboard {
+  margin: 16px 0 24px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.season-dashboard h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.season-total {
+  margin: 8px 0 4px;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #172554;
+}
+
+.season-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
+.stat strong {
+  font-size: 21px;
+}
+
+.stat span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.day-list {
+  display: grid;
+  gap: 8px;
+}
+
+.day-result {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.day-result summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.day-result summary::-webkit-details-marker {
+  display: none;
+}
+
+.day-result summary::after {
+  content: '';
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #64748b;
+  border-bottom: 2px solid #64748b;
+  transform: rotate(45deg);
+  margin: -5px 3px 0 2px;
+}
+
+.day-result[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: 5px;
+}
+
+.day-summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.day-summary-main .hint {
+  margin: 0;
+  font-size: 12px;
+}
+
+.day-total {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.day-total.unpriced {
+  color: #b45309;
+  white-space: normal;
+  font-size: 13px;
+}
+
+.day-details {
+  padding: 0 14px 14px;
+}
+
+.chosen-tariff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.chosen-tariff > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chosen-tariff .hint {
+  margin: 0;
+  font-size: 12px;
+}
+
+.day-details .ride-result {
+  padding: 8px 0;
+  border-top: 1px solid #f1f5f9;
+  font-size: 13px;
+}
+
+@media (max-width: 420px) {
+  .day-result summary {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .day-total {
+    font-size: 14px;
+  }
+}
