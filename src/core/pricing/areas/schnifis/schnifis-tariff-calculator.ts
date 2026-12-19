@@ -29,7 +29,7 @@ function makeTariff(id: string, name: string, kind: Tariff['kind'], price: numbe
     durationMinutes: null,
     validFromTime: null,
     validToTime: null,
-    coveredLiftIds: null
+    coveredLiftNames: null
   };
 }
 
