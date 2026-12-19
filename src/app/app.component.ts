@@ -67,64 +67,71 @@ interface AxessCacheEntry {
           </button>
         }
       </section>
-      <section>
+      <section class="results-section">
         <h2>Ergebnis</h2>
         <p>{{ status }}</p>
         @if (fetchedAt) {
           <p class="hint">{{ dataSource === 'cache' ? 'Aus lokalem Cache geladen' : 'Zuletzt direkt von Axess geladen' }} · {{ formatFetchedAt(fetchedAt) }}</p>
         }
-        <p class="hint" [hidden]="!details">{{ details }}</p>
         @if (days.length > 0) {
-          <h3>{{ days.length }} Skitage gefunden</h3>
-          <p class="hint">Aus {{ overviewRecordCount }} Axess-Übersichtszeilen ermittelt.</p>
           @if (truncated) { <p class="hint">Anzeige auf 120 Skitage begrenzt.</p> }
           <article class="season-dashboard">
             <h3>Saisonkosten</h3>
             <p class="season-total">{{ formatPrice(seasonTotal, 'EUR') }}</p>
-            <p class="hint">Summe aller vollständig berechenbaren Skitage · {{ fullyPricedDayCount }} von {{ days.length }} Tagen</p>
+            <p class="hint">Summe aller vollständig berechenbaren Skitage</p>
+            <div class="season-stats">
+              <div class="stat"><strong>{{ days.length }}</strong><span>Skitage erkannt</span></div>
+              <div class="stat"><strong>{{ fullyPricedDayCount }}</strong><span>Berechenbar</span></div>
+              <div class="stat"><strong>{{ unpricedDayCount }}</strong><span>Nicht berechenbar</span></div>
+              <div class="stat"><strong>{{ parsedDayCount }}/{{ days.length }}</strong><span>Details ausgewertet</span></div>
+            </div>
             @if (unpricedDayCount > 0) {
-              <p class="hint">{{ unpricedDayCount }} Skitage sind noch nicht vollständig berechenbar und daher nicht in der Summe enthalten.</p>
+              <p class="hint">{{ unpricedDayCount }} Skitage sind noch nicht vollständig berechenbar und daher nicht in der Saison-Summe enthalten.</p>
+            }
+            @if (overviewRecordCount > 0) {
+              <p class="hint">{{ overviewRecordCount }} Axess-Übersichtszeilen ausgewertet.</p>
             }
           </article>
           <h3>Kosten nach Skitag</h3>
-          @for (day of days; track day.date) {
-            <article class="day-result">
-              <h3>{{ formatDate(day.date) }}</h3>
-              @if (dayResultFor(day).totalPrice !== null) {
-                <p><strong>Tagessumme: {{ formatPrice(dayResultFor(day).totalPrice!, 'EUR') }}</strong></p>
-              } @else {
-                <p class="hint">Tagessumme nicht vollständig berechenbar.</p>
-              }
-              @if (day.detailStatus !== 'parsed') {
-                <p class="hint">Detailseite nicht auswertbar – vorläufiger Wert aus der Übersicht. Preisberechnung daher nur vorläufig.</p>
-              }
-              @for (visit of pricedVisitsFor(day); track visit.skiAreaId) {
-                <h4>{{ areaName(visit.skiAreaId) }}</h4>
-                <p>{{ visit.rides.length }} erfasste Axess-Einträge</p>
-                @if (visit.pricing.quotes.length === 0) {
-                  <p class="hint">Für dieses Skigebiet ist kein berechenbarer Tarif hinterlegt.</p>
-                }
-                @for (quote of visit.pricing.quotes; track quote.tariff.id) {
-                  <div class="ride-result">
-                    <span>
-                      {{ quote.tariff.name }}
-                      @if (visit.pricing.cheapest && quote.tariff.id === visit.pricing.cheapest.tariff.id) {
-                        <strong> · Gewählt</strong>
-                      }
-                      {{ quote.reason ? ' · ' + quote.reason : '' }}
-                    </span>
-                    <strong>{{ formatPrice(quote.totalPrice, quote.currency) }}</strong>
-                  </div>
-                }
-                @for (ride of visit.rides; track $index) {
-                  <div class="ride-result">
-                    <span>{{ ride.timestamp.slice(11, 16) }} · {{ ride.liftName ?? 'Unbekannter Lift' }} ({{ ride.liftCode ?? 'ohne Code' }})</span>
-                    <span>{{ ride.verticalMetres === null ? '—' : ride.verticalMetres.toLocaleString('de-AT') + ' hm' }}</span>
-                  </div>
-                }
-              }
-            </article>
-          }
+          <div class="day-list">
+            @for (day of days; track day.date) {
+              <details class="day-result">
+                <summary>
+                  <span class="day-summary-main">
+                    <strong>{{ formatDate(day.date) }}</strong>
+                    <span class="hint">{{ areaSummaryFor(day) }} · {{ rideCountFor(day) }} Axess-Einträge</span>
+                  </span>
+                  <strong class="day-total" [class.unpriced]="dayResultFor(day).totalPrice === null">
+                    {{ dayResultFor(day).totalPrice === null ? 'Nicht berechenbar' : formatPrice(dayResultFor(day).totalPrice!, 'EUR') }}
+                  </strong>
+                </summary>
+                <div class="day-details">
+                  @if (day.detailStatus !== 'parsed') {
+                    <p class="hint">Detailseite nicht vollständig auswertbar – die Fahrten und Preisberechnung können unvollständig sein.</p>
+                  }
+                  @for (visit of pricedVisitsFor(day); track visit.skiAreaId) {
+                    @if (visit.pricing.cheapest; as cheapest) {
+                      <div class="chosen-tariff">
+                        <div>
+                          <strong>{{ cheapest.tariff.name }}</strong>
+                          <span class="hint">Gewählter günstigster Tarif</span>
+                        </div>
+                        <strong>{{ formatPrice(cheapest.totalPrice, cheapest.currency) }}</strong>
+                      </div>
+                    } @else {
+                      <p class="hint">Für {{ areaName(visit.skiAreaId) }} konnte kein passender Tarif berechnet werden.</p>
+                    }
+                    @for (ride of visit.rides; track $index) {
+                      <div class="ride-result">
+                        <span>{{ ride.timestamp.slice(11, 16) }} · {{ ride.liftName ?? 'Unbekannter Lift' }} ({{ ride.liftCode ?? 'ohne Code' }})</span>
+                        <span>{{ ride.verticalMetres === null ? '—' : ride.verticalMetres.toLocaleString('de-AT') + ' hm' }}</span>
+                      </div>
+                    }
+                  }
+                </div>
+              </details>
+            }
+          </div>
         }
         @if (response) { <pre>{{ response }}</pre> }
       </section>
@@ -324,6 +331,18 @@ export class AppComponent {
       rides: visit.rides,
       pricing: result.visits[index]
     }));
+  }
+
+  areaSummaryFor(day: AxessDay): string {
+    return [...new Set(this.visitsFor(day).map(visit => this.areaName(visit.skiAreaId)))].join(' · ');
+  }
+
+  rideCountFor(day: AxessDay): number {
+    return this.visitsFor(day).reduce((sum, visit) => sum + visit.rides.length, 0);
+  }
+
+  get parsedDayCount(): number {
+    return this.days.filter(day => day.detailStatus === 'parsed').length;
   }
 
   areaName(skiAreaId: string): string {
