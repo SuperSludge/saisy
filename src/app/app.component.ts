@@ -209,6 +209,7 @@ export class AppComponent {
   hasCachedResult = false;
   fetchedAt = '';
   dataSource: 'cache' | 'axess' | '' = '';
+  private activeCacheKey = '';
   loading = false;
   days: AxessDay[] = [];
   overviewRecordCount = 0;
@@ -429,6 +430,7 @@ export class AppComponent {
     this.truncated = entry.truncated;
     this.fetchedAt = entry.fetchedAt;
     this.dataSource = source;
+    this.activeCacheKey = this.cacheKeyPrefix + this.wtpCombined.trim().split(/[-–—/|\\s]+/).filter(Boolean).join('-');
     this.details = `${this.days.filter(day => day.detailStatus === 'parsed').length} von ${this.days.length} Tagesdetailseiten vollständig ausgewertet.`;
     this.response = '';
   }
@@ -442,6 +444,17 @@ export class AppComponent {
   }
 
   private async requestAxess(wtpParts: string[]): Promise<void> {
+    const requestedCacheKey = this.cacheStorageKey(wtpParts);
+    if (this.activeCacheKey !== requestedCacheKey) {
+      this.days = [];
+      this.overviewRecordCount = 0;
+      this.truncated = false;
+      this.fetchedAt = '';
+      this.dataSource = '';
+      this.activeCacheKey = requestedCacheKey;
+      this.details = '';
+      this.response = '';
+    }
     this.loading = true;
     this.status = 'Suche bei Axess läuft ...';
     this.details = '';
