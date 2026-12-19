@@ -42,7 +42,9 @@ const POINTS_BY_LIFT_NAME: Readonly<Record<string, number>> = {
 
 // Direction-specific values take precedence over the lift-name defaults.
 const POINTS_BY_LIFT_AND_DIRECTION: Readonly<Record<string, Readonly<Partial<Record<'TE' | 'BE', number>>>>> = {
-  'GSL-Grüneck': { BE: 10 }
+  'GSL-Grüneck': { BE: 10 },
+  'GSL-Latschau': { TE: 6, BE: 4 },
+  'GSL-Matschwitz': { TE: 4, BE: 6 }
 };
 
 function liftDirection(liftCode: string | null): 'TE' | 'BE' | null {
