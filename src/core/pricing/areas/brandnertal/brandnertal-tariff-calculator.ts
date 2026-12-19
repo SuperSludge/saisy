@@ -44,7 +44,7 @@ function timestamp(ride: LiftRide): number | null {
 }
 
 function clockMinutes(ride: LiftRide): number | null {
-  const match = ride.timestamp.match(/T(\\d{2}):(\\d{2})/);
+  const match = ride.timestamp.match(/T(\d{2}):(\d{2})/);
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
