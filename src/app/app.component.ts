@@ -33,10 +33,24 @@ interface PricedVisit {
       <section>
         <h2>Saisonkarte</h2>
         <p class="hint">WTP-Nummer einmal vollständig eingeben, z. B. als drei Teile mit Bindestrichen getrennt. saisy merkt sie auf diesem Gerät im Browser. An Axess werden weiterhin drei getrennte Felder übertragen.</p>
+        @if (savedWtpEntries.length > 0) {
+          <label for="saved-wtp">Gespeicherte WTP-Nummern</label>
+          <select id="saved-wtp" [value]="selectedSavedWtp" (change)="selectSavedWtp($any($event.target).value)">
+            <option value="">Neue Nummer eingeben ...</option>
+            @for (entry of savedWtpEntries; track entry.number) {
+              <option [value]="entry.number">{{ entry.number }}{{ entry.comment ? ' · ' + entry.comment : '' }}</option>
+            }
+          </select>
+        }
         <label for="wtp">WTP-Nummer</label>
         <input id="wtp" name="wtp-number" type="text" inputmode="text" autocomplete="on"
           autocapitalize="off" spellcheck="false" placeholder="8 Zeichen – 3 Zeichen – 3 Zeichen"
           [value]="wtpCombined" (input)="updateWtp($any($event.target).value)">
+        @if (selectedSavedWtp) {
+          <label for="wtp-comment">Kommentar zur gespeicherten Nummer</label>
+          <input id="wtp-comment" type="text" maxlength="100" placeholder="z. B. Mathias · Saisonkarte 2026/27"
+            [value]="selectedWtpComment" (input)="updateWtpComment($any($event.target).value)">
+        }
         <button (click)="searchAxess()" [disabled]="loading">
           {{ loading ? 'Suche läuft ...' : 'Axess-Ticket suchen' }}
         </button>
@@ -171,7 +185,11 @@ interface PricedVisit {
 export class AppComponent {
   private readonly workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
   private readonly wtpStorageKey = 'saisy.axess.wtp';
+  private readonly savedWtpStorageKey = 'saisy.axess.saved-wtps';
+  savedWtpEntries: { number: string; comment: string }[] = [];
   wtpCombined = '';
+  selectedSavedWtp = '';
+  selectedWtpComment = '';
   loading = false;
   days: AxessDay[] = [];
   overviewRecordCount = 0;
@@ -183,7 +201,27 @@ export class AppComponent {
 
   constructor(private readonly tariffService: SkiTariffService) {
     try {
-      this.wtpCombined = localStorage.getItem(this.wtpStorageKey) ?? '';
+      const stored = localStorage.getItem(this.savedWtpStorageKey);
+      if (stored) {
+        const parsed = JSON.parse(stored) as unknown;
+        if (Array.isArray(parsed)) {
+          this.savedWtpEntries = parsed.filter((item): item is { number: string; comment: string } =>
+            !!item && typeof item.number === 'string' && typeof item.comment === 'string'
+          );
+        }
+      }
+
+      // Migrate the previously stored single WTP number without losing it.
+      const legacyWtp = localStorage.getItem(this.wtpStorageKey)?.trim();
+      if (legacyWtp && !this.savedWtpEntries.some(entry => entry.number === legacyWtp)) {
+        this.savedWtpEntries.unshift({ number: legacyWtp, comment: '' });
+        this.persistSavedWtpEntries();
+      }
+      this.wtpCombined = legacyWtp ?? '';
+      if (this.wtpCombined && this.savedWtpEntries.some(entry => entry.number === this.wtpCombined)) {
+        this.selectedSavedWtp = this.wtpCombined;
+        this.selectedWtpComment = this.savedWtpEntries.find(entry => entry.number === this.wtpCombined)?.comment ?? '';
+      }
     } catch {
       // Browser storage may be unavailable; in-memory operation remains possible.
     }
@@ -191,10 +229,46 @@ export class AppComponent {
 
   updateWtp(value: string): void {
     this.wtpCombined = value;
+    this.selectedSavedWtp = '';
+    this.selectedWtpComment = '';
     try {
       if (value.trim()) localStorage.setItem(this.wtpStorageKey, value.trim());
       else localStorage.removeItem(this.wtpStorageKey);
     } catch { /* Browser storage may be unavailable. */ }
+  }
+
+  selectSavedWtp(value: string): void {
+    this.selectedSavedWtp = value;
+    this.wtpCombined = value;
+    this.selectedWtpComment = this.savedWtpEntries.find(entry => entry.number === value)?.comment ?? '';
+    try {
+      if (value) localStorage.setItem(this.wtpStorageKey, value);
+    } catch { /* Browser storage may be unavailable. */ }
+  }
+
+  updateWtpComment(value: string): void {
+    this.selectedWtpComment = value;
+    this.savedWtpEntries = this.savedWtpEntries.map(entry =>
+      entry.number === this.selectedSavedWtp ? { ...entry, comment: value } : entry
+    );
+    this.persistSavedWtpEntries();
+  }
+
+  private persistSavedWtpEntries(): void {
+    try {
+      localStorage.setItem(this.savedWtpStorageKey, JSON.stringify(this.savedWtpEntries));
+    } catch { /* Browser storage may be unavailable. */ }
+  }
+
+  private saveSuccessfulWtp(parts: string[]): void {
+    const number = parts.join('-');
+    const existing = this.savedWtpEntries.find(entry => entry.number === number);
+    if (!existing) this.savedWtpEntries = [...this.savedWtpEntries, { number, comment: '' }];
+    this.selectedSavedWtp = number;
+    this.wtpCombined = number;
+    this.selectedWtpComment = existing?.comment ?? '';
+    this.persistSavedWtpEntries();
+    try { localStorage.setItem(this.wtpStorageKey, number); } catch { /* Browser storage may be unavailable. */ }
   }
 
   private visitsFor(day: AxessDay): SkiAreaVisit[] {
@@ -291,6 +365,7 @@ export class AppComponent {
       const payload = await result.json() as AxessProxyResponse;
       if (!result.ok) throw new Error(payload.error ?? `Backend HTTP ${result.status}`);
       if (!Array.isArray(payload.days)) throw new Error(payload.error ?? 'Keine Skitage vom Backend erhalten.');
+      this.saveSuccessfulWtp(wtpParts);
       this.days = payload.days;
       this.overviewRecordCount = payload.overviewRecordCount ?? 0;
       this.truncated = payload.truncated ?? false;
