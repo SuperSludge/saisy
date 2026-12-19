@@ -122,7 +122,7 @@ function pointCardQuote(visit: SkiAreaVisit): TariffQuote | null {
   const ridePoints = visit.rides.map(pointsForRide);
   if (ridePoints.some(points => points === null)) return null;
 
-  const points = ridePoints.reduce((sum, value) => sum + (value ?? 0), 0);
+  const points = ridePoints.reduce<number>((sum, value) => sum + (value ?? 0), 0);
   const totalPrice = points * PRICES.point;
   const tariff = makeTariff(
     'points-card',
