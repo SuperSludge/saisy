@@ -79,7 +79,7 @@ interface PricedVisit {
                   <div class="ride-result">
                     <span>
                       {{ quote.tariff.name }}
-                      @if (quote.tariff.id === visit.pricing.cheapest?.tariff.id) {
+                      @if (visit.pricing.cheapest && quote.tariff.id === visit.pricing.cheapest.tariff.id) {
                         <strong> · Gewählt</strong>
                       }
                       {{ quote.reason ? ' · ' + quote.reason : '' }}
