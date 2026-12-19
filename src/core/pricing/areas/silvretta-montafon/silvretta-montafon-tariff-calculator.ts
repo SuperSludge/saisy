@@ -59,6 +59,10 @@ function clockMinutes(ride: LiftRide): number | null {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
+function quote(tariff: Tariff, totalPrice: number, reason: string | null = null): TariffQuote {
+  return { tariff, totalPrice, currency: CURRENCY, eligible: true, reason };
+}
+
 function candidate(
   tariff: Tariff,
   calculate: (visit: SkiAreaVisit) => TariffQuote | null
@@ -71,7 +75,6 @@ export class SilvrettaMontafonTariffCalculator implements SkiAreaTariffCalculato
   readonly skiAreaId = 'silvretta-montafon';
 
   calculate(_date: string, visit: SkiAreaVisit): SkiAreaVisitResult {
-    const rides = [...visit.rides].sort((a, b) => (timestamp(a) ?? 0) - (timestamp(b) ?? 0));
     const candidates: TariffCandidate[] = [
       candidate(
         modelTariff('day', 'Silvretta Montafon – Tageskarte (Modellpreis)', 'day', PRICES.day),
