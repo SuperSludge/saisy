@@ -2,7 +2,7 @@
 export interface LiftRide {
   /** ISO-8601 timestamp including the local offset when known. */
   readonly timestamp: string;
-  readonly liftId: string | null;
+  readonly liftCode: string | null;
   readonly liftName: string | null;
   /** Optional Axess metadata only. Never used for ticket eligibility or pricing. */
   readonly verticalMetres: number | null;
