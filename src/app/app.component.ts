@@ -72,17 +72,18 @@ interface PricedVisit {
               @for (visit of pricedVisitsFor(day); track visit.skiAreaId) {
                 <h4>{{ areaName(visit.skiAreaId) }}</h4>
                 <p>{{ visit.rides.length }} erfasste Axess-Einträge</p>
-                @if (visit.pricing.cheapest; as best) {
-                  <div class="ride-result">
-                    <span>{{ best.tariff.name }}</span>
-                    <strong>{{ formatPrice(best.totalPrice, best.currency) }}</strong>
-                  </div>
-                } @else {
+                @if (visit.pricing.quotes.length === 0) {
                   <p class="hint">Für dieses Skigebiet ist kein berechenbarer Tarif hinterlegt.</p>
                 }
                 @for (quote of visit.pricing.quotes; track quote.tariff.id) {
                   <div class="ride-result">
-                    <span>{{ quote.tariff.name }}{{ quote.reason ? ' · ' + quote.reason : '' }}</span>
+                    <span>
+                      {{ quote.tariff.name }}
+                      @if (quote.tariff.id === visit.pricing.cheapest?.tariff.id) {
+                        <strong> · Gewählt</strong>
+                      }
+                      {{ quote.reason ? ' · ' + quote.reason : '' }}
+                    </span>
                     <strong>{{ formatPrice(quote.totalPrice, quote.currency) }}</strong>
                   </div>
                 }
