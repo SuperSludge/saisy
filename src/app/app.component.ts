@@ -88,7 +88,7 @@ interface PricedVisit {
                 }
                 @for (ride of visit.rides; track $index) {
                   <div class="ride-result">
-                    <span>{{ ride.timestamp.slice(11, 16) }} · {{ ride.liftName ?? 'Unbekannter Lift' }} ({{ ride.liftId ?? 'ohne Lift-ID' }})</span>
+                    <span>{{ ride.timestamp.slice(11, 16) }} · {{ ride.liftName ?? 'Unbekannter Lift' }} ({{ ride.liftCode ?? 'ohne Code' }})</span>
                     <span>{{ ride.verticalMetres === null ? '—' : ride.verticalMetres.toLocaleString('de-AT') + ' hm' }}</span>
                   </div>
                 }
