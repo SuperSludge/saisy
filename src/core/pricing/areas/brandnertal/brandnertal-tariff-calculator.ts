@@ -105,12 +105,6 @@ export class BrandnertalTariffCalculator implements SkiAreaTariffCalculator {
       ? Math.min(...visit.rides.map(ride => clockMinutes(ride) ?? Number.POSITIVE_INFINITY))
       : Number.POSITIVE_INFINITY;
     const onlyFeederLifts = hasRides && visit.rides.every(isFeederRide);
-    const feederPrice = visit.rides.length === 1
-      ? PRICES.feederOneRide
-      : visit.rides.length === 2
-        ? PRICES.feederTwoRides
-        : PRICES.feederThreeOrMoreRides;
-
     const candidates: TariffCandidate[] = [
       candidate(
         makeTariff('day', 'Brandnertal – Tageskarte (Modellpreis)', 'day', PRICES.day),
