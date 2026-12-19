@@ -101,13 +101,69 @@ interface PricedVisit {
       </section>
       <details class="tariff-details">
         <summary>Tarifmodell und Berechnungsgrundlagen</summary>
-        <h2>Tarifmodell</h2>
-        <p class="hint">Silvretta Montafon: vereinfachte Modellpreise (Mittelwert plus 5 €). Der historische Preissnapshot wird nicht für die Berechnung verwendet.</p>
-        <div class="ride-result"><span>1-Tageskarte</span><strong>75,60 €</strong></div>
+
+        <h2>Allgemeine Berechnungslogik</h2>
+        <ul>
+          <li>Die Axess-Einträge werden nach Datum und Skigebiet gruppiert. Pro Skigebiet und Kalendertag entsteht genau ein Besuch.</li>
+          <li>Jedes Skigebiet wird mit einem eigenen Tarifrechner berechnet. Tickets verschiedener Skigebiete werden nicht miteinander kombiniert.</li>
+          <li>Für jeden Besuch werden die im jeweiligen Rechner hinterlegten Tarifoptionen geprüft. Der günstigste anwendbare Tarif wird für die Tages- und Saison-Summe verwendet.</li>
+          <li>Bei mehreren Skigebieten am selben Tag werden die günstigsten Besuchspreise addiert. Ist auch nur ein Besuch nicht berechenbar, bleibt die Tagessumme offen.</li>
+          <li>Höhenmeter und Fahrtdauer aus Axess werden nicht als Preisgrundlage verwendet. Entscheidend sind je nach Skigebiet Anzahl, Liftname und Zeitstempel der Einträge.</li>
+        </ul>
+
+        <h2>Silvretta Montafon</h2>
+        <p>Axess bildet dort nicht jede Liftfahrt ab. Deshalb wird nicht nach Liftanzahl oder Punkten gerechnet, sondern mit Modellpreisen und Zeitstempeln.</p>
+        <div class="ride-result"><span>Tageskarte (Modellpreis)</span><strong>75,60 €</strong></div>
         <div class="ride-result"><span>Nachmittagskarte ab 11:30</span><strong>73,81 €</strong></div>
         <div class="ride-result"><span>Nachmittagskarte ab 12:30</span><strong>53,16 €</strong></div>
         <div class="ride-result"><span>Stundenkarte vor Rückerstattung</span><strong>87,96 €</strong></div>
-        <p class="hint">Stundenkarte: ab zwei Axess-Einträgen. Rückgabe wird mit 30 Minuten nach dem letzten Eintrag geschätzt; die Rückerstattung wird abhängig von der geschätzten Nutzungsdauer abgezogen.</p>
+        <p>Nachmittagskarten sind anwendbar, wenn der erste erfasste Eintrag frühestens zur jeweiligen Startzeit liegt. Die Stundenkarte wird ab zwei Einträgen geprüft. Als Rückgabezeit gelten geschätzt 30 Minuten nach dem letzten Eintrag. Daraus wird die Nutzungsdauer berechnet: bis 2 Stunden 22,50 € Rückerstattung, bis 3 Stunden 15,50 €, bis 4 Stunden 9,50 €, darüber keine Rückerstattung.</p>
+        <p class="hint">Modellpreise; tatsächliche dynamische Shoppreise können abweichen. Die Rückgabezeit ist eine Schätzung, keine gemessene Ausfahrt.</p>
+
+        <h2>Golm</h2>
+        <div class="ride-result"><span>Tageskarte</span><strong>70,00 €</strong></div>
+        <div class="ride-result"><span>Vormittagskarte (3 Stunden)</span><strong>58,00 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 11:30</span><strong>65,00 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 12:30</span><strong>58,00 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 13:30</span><strong>50,00 €</strong></div>
+        <p>Die Nachmittagskarten richten sich nach dem ersten Axess-Eintrag. Die 3-Stunden-Karte ist anwendbar, wenn erster und letzter Eintrag höchstens 180 Minuten auseinanderliegen.</p>
+        <p><strong>Punktekarte:</strong> 50 Punkte kosten 81,00 €. Ein Punkt wird daher mit 1,62 € bewertet. Die Punkte aller erfassten Liftzugänge werden addiert und mit 1,62 € multipliziert. Die Option wird nur berechnet, wenn jeder Liftname einer bekannten Punktezahl zugeordnet werden kann.</p>
+        <p>Zuordnung nach Axess-Liftname: GSL-Vandans 10, GSL-Latschau 6, GSL-MAT 3, GSL-Matschwitz 4, GSL-RÄT 4, GSL-AG 3, GSL-SÜ 1, GSL-SL Innerb. 1 und GSL-HKB 4 Punkte. Die Axess-Codes werden für die Punkteberechnung nicht verwendet.</p>
+
+        <h2>Gargellen</h2>
+        <div class="ride-result"><span>Tageskarte</span><strong>75,00 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 11:30</span><strong>65,00 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 12:30</span><strong>58,00 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 13:30</span><strong>50,00 €</strong></div>
+        <div class="ride-result"><span>Stundenkarte vor Rückerstattung</span><strong>85,00 €</strong></div>
+        <p>Nachmittagskarten setzen voraus, dass der erste erfasste Eintrag frühestens zur jeweiligen Startzeit liegt. Die Stundenkarte wird ab zwei Einträgen geprüft. Die Rückgabe wird 30 Minuten nach dem letzten Eintrag angenommen. Rückerstattung: bis 2,5 Stunden 16,50 €, bis 3 Stunden 14,50 €, bis 3,5 Stunden 12,50 €, darüber 0 €.</p>
+        <p class="hint">Die Nutzungsdauer der Stundenkarte ist wegen der geschätzten Rückgabezeit nur ein Näherungswert.</p>
+
+        <h2>Brandnertal</h2>
+        <div class="ride-result"><span>Tageskarte (Modellpreis)</span><strong>64,75 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 11:00</span><strong>55,25 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 12:00</span><strong>50,50 €</strong></div>
+        <div class="ride-result"><span>Tageskarte ab 13:00</span><strong>44,75 €</strong></div>
+        <div class="ride-result"><span>Morgenkarte (3 Stunden)</span><strong>58,25 €</strong></div>
+        <p>Die Nachmittagskarte richtet sich nach dem ersten Eintrag. Die 3-Stunden-Karte gilt rechnerisch, wenn erster und letzter Eintrag höchstens 180 Minuten auseinanderliegen.</p>
+        <p><strong>Zubringer-Sondertarif:</strong> Er gilt ausschließlich, wenn alle erfassten Fahrten auf Palüdbahn, Dorfbahn oder Panoramabahn stattfinden: 1 Fahrt 13,00 €, 2 Fahrten 25,00 €, ab 3 Fahrten 32,50 €. Sobald ein anderer Lift erfasst ist, ist dieser Sondertarif nicht anwendbar.</p>
+        <p class="hint">Die dynamischen Shoppreise wurden als Modellwerte aus den verfügbaren Preisbereichen abgeleitet; sie sind keine garantierten Tagespreise.</p>
+
+        <h2>Muttersberg</h2>
+        <p>Die Berechnung richtet sich nach der Anzahl der Axess-Einträge: 0 Einträge = 0,00 €, 1 Eintrag = 13,70 €, 2 Einträge (Berg- und Talfahrt) = 25,00 €. Jeder weitere Eintrag kostet zusätzlich 13,70 €. Es wird kein Tages- oder Stundenticket angenommen.</p>
+
+        <h2>Schnifis</h2>
+        <p>Die Liftbezeichnungen werden exakt ausgewertet. Bergfahrten und Talfahrten werden paarweise zu Retourfahrten zusammengefasst: jede Berg- und Talfahrt kostet 21,00 €. Nicht gepaarte einzelne Fahrten kosten jeweils 14,90 €. Zusätzlich wird eine Tageskarte um 23,00 € verglichen; der günstigere Betrag wird gewählt.</p>
+        <p class="hint">Der Rechner verwendet derzeit die normalen Erwachsenentarife, nicht die ermäßigten Preise.</p>
+
+        <h2>Grenzen und nicht berechenbare Fälle</h2>
+        <ul>
+          <li>Unbekannte Skigebiets- oder Liftzuordnungen werden nicht geraten.</li>
+          <li>Für Golm kann die Punktekarte nicht berechnet werden, sobald ein Liftname unbekannt ist. Andere Tarifoptionen bleiben davon unberührt.</li>
+          <li>Für Schnifis führen unbekannte Liftbezeichnungen dazu, dass der Besuch als nicht unterstützt ausgewiesen wird.</li>
+          <li>Kristberg, Gurtis und Bazora haben derzeit keinen aktiven Besuchsrechner. Für Silvretta-Bielerhöhe sind zwar Liftpreise katalogisiert, aber kein eigener Besuchsrechner aktiv.</li>
+          <li>Alle Beträge sind Euro. Modellwerte und geschätzte Zeiträume sind keine Abrechnung eines tatsächlich gekauften Tickets.</li>
+        </ul>
       </details>
     </main>
   `
