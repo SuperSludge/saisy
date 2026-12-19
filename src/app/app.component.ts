@@ -23,6 +23,13 @@ interface PricedVisit {
   readonly pricing: SkiAreaVisitResult;
 }
 
+interface AxessCacheEntry {
+  readonly fetchedAt: string;
+  readonly days: AxessDay[];
+  readonly overviewRecordCount: number;
+  readonly truncated: boolean;
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -52,12 +59,20 @@ interface PricedVisit {
             [value]="selectedWtpComment" (input)="updateWtpComment($any($event.target).value)">
         }
         <button (click)="searchAxess()" [disabled]="loading">
-          {{ loading ? 'Suche läuft ...' : 'Axess-Ticket suchen' }}
+          {{ loading ? 'Lade ...' : 'Auswertung laden' }}
         </button>
+        @if (hasCachedResult) {
+          <button (click)="refreshAxess()" [disabled]="loading">
+            Auswertung erneut von Axess laden
+          </button>
+        }
       </section>
       <section>
         <h2>Ergebnis</h2>
         <p>{{ status }}</p>
+        @if (fetchedAt) {
+          <p class="hint">{{ dataSource === 'cache' ? 'Aus lokalem Cache geladen' : 'Zuletzt direkt von Axess geladen' }} · {{ formatFetchedAt(fetchedAt) }}</p>
+        }
         <p class="hint" [hidden]="!details">{{ details }}</p>
         @if (days.length > 0) {
           <h3>{{ days.length }} Skitage gefunden</h3>
@@ -186,10 +201,14 @@ export class AppComponent {
   private readonly workerUrl = 'https://saisy-axess-proxy.mathias-neyer.workers.dev';
   private readonly wtpStorageKey = 'saisy.axess.wtp';
   private readonly savedWtpStorageKey = 'saisy.axess.saved-wtps';
+  private readonly cacheKeyPrefix = 'saisy.axess.result.';
   savedWtpEntries: { number: string; comment: string }[] = [];
   wtpCombined = '';
   selectedSavedWtp = '';
   selectedWtpComment = '';
+  hasCachedResult = false;
+  fetchedAt = '';
+  dataSource: 'cache' | 'axess' | '' = '';
   loading = false;
   days: AxessDay[] = [];
   overviewRecordCount = 0;
@@ -222,6 +241,7 @@ export class AppComponent {
         this.selectedSavedWtp = this.wtpCombined;
         this.selectedWtpComment = this.savedWtpEntries.find(entry => entry.number === this.wtpCombined)?.comment ?? '';
       }
+      this.updateCacheAvailability();
     } catch {
       // Browser storage may be unavailable; in-memory operation remains possible.
     }
@@ -231,6 +251,7 @@ export class AppComponent {
     this.wtpCombined = value;
     this.selectedSavedWtp = '';
     this.selectedWtpComment = '';
+    this.updateCacheAvailability();
     try {
       if (value.trim()) localStorage.setItem(this.wtpStorageKey, value.trim());
       else localStorage.removeItem(this.wtpStorageKey);
@@ -241,6 +262,7 @@ export class AppComponent {
     this.selectedSavedWtp = value;
     this.wtpCombined = value;
     this.selectedWtpComment = this.savedWtpEntries.find(entry => entry.number === value)?.comment ?? '';
+    this.updateCacheAvailability();
     try {
       if (value) localStorage.setItem(this.wtpStorageKey, value);
     } catch { /* Browser storage may be unavailable. */ }
@@ -345,7 +367,78 @@ export class AppComponent {
       this.details = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
       return;
     }
+
+    const cached = this.readCache(parts);
+    if (cached) {
+      this.applyCache(cached, 'cache');
+      this.saveSuccessfulWtp(parts);
+      this.status = 'Auswertung aus lokalem Cache geladen.';
+      return;
+    }
     await this.requestAxess(parts);
+  }
+
+  async refreshAxess(): Promise<void> {
+    const parts = this.wtpCombined.trim().split(/[-–—/|\\s]+/).filter(Boolean);
+    if (parts.length !== 3 || parts[0].length > 8 || parts[1].length > 3 || parts[2].length > 3) {
+      this.status = 'WTP-Nummer ungültig';
+      this.details = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
+      return;
+    }
+    await this.requestAxess(parts);
+  }
+
+  private cacheStorageKey(parts: string[]): string {
+    return this.cacheKeyPrefix + parts.join('-');
+  }
+
+  private readCache(parts: string[]): AxessCacheEntry | null {
+    try {
+      const stored = localStorage.getItem(this.cacheStorageKey(parts));
+      if (!stored) return null;
+      const parsed = JSON.parse(stored) as Partial<AxessCacheEntry>;
+      if (!parsed.fetchedAt || !Array.isArray(parsed.days)) return null;
+      return {
+        fetchedAt: parsed.fetchedAt,
+        days: parsed.days,
+        overviewRecordCount: parsed.overviewRecordCount ?? 0,
+        truncated: parsed.truncated ?? false
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private writeCache(parts: string[], entry: AxessCacheEntry): void {
+    try {
+      localStorage.setItem(this.cacheStorageKey(parts), JSON.stringify(entry));
+      this.hasCachedResult = true;
+    } catch {
+      this.hasCachedResult = false;
+    }
+  }
+
+  private updateCacheAvailability(): void {
+    const parts = this.wtpCombined.trim().split(/[-–—/|\\s]+/).filter(Boolean);
+    this.hasCachedResult = parts.length === 3 && this.readCache(parts) !== null;
+  }
+
+  private applyCache(entry: AxessCacheEntry, source: 'cache' | 'axess'): void {
+    this.days = entry.days;
+    this.overviewRecordCount = entry.overviewRecordCount;
+    this.truncated = entry.truncated;
+    this.fetchedAt = entry.fetchedAt;
+    this.dataSource = source;
+    this.details = `${this.days.filter(day => day.detailStatus === 'parsed').length} von ${this.days.length} Tagesdetailseiten vollständig ausgewertet.`;
+    this.response = '';
+  }
+
+  formatFetchedAt(value: string): string {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('de-AT', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }).format(date);
   }
 
   private async requestAxess(wtpParts: string[]): Promise<void> {
@@ -353,9 +446,6 @@ export class AppComponent {
     this.status = 'Suche bei Axess läuft ...';
     this.details = '';
     this.response = '';
-    this.days = [];
-    this.overviewRecordCount = 0;
-    this.truncated = false;
     try {
       const result = await fetch(`${this.workerUrl}/api/axess/golm/search`, {
         method: 'POST',
@@ -365,16 +455,23 @@ export class AppComponent {
       const payload = await result.json() as AxessProxyResponse;
       if (!result.ok) throw new Error(payload.error ?? `Backend HTTP ${result.status}`);
       if (!Array.isArray(payload.days)) throw new Error(payload.error ?? 'Keine Skitage vom Backend erhalten.');
+      const cacheEntry: AxessCacheEntry = {
+        fetchedAt: new Date().toISOString(),
+        days: payload.days,
+        overviewRecordCount: payload.overviewRecordCount ?? 0,
+        truncated: payload.truncated ?? false
+      };
+      this.writeCache(wtpParts, cacheEntry);
+      this.applyCache(cacheEntry, 'axess');
       this.saveSuccessfulWtp(wtpParts);
-      this.days = payload.days;
-      this.overviewRecordCount = payload.overviewRecordCount ?? 0;
-      this.truncated = payload.truncated ?? false;
       this.status = `Axess erfolgreich gelesen · HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
-      const parsed = this.days.filter(day => day.detailStatus === 'parsed').length;
-      this.details = `${parsed} von ${this.days.length} Tagesdetailseiten vollständig ausgewertet.`;
-      if (!parsed) this.response = payload.error ?? 'Die Detailseiten konnten noch nicht anhand ihrer Tabellenstruktur ausgewertet werden.';
+      if (!this.days.some(day => day.detailStatus === 'parsed')) {
+        this.response = payload.error ?? 'Die Detailseiten konnten noch nicht anhand ihrer Tabellenstruktur ausgewertet werden.';
+      }
     } catch (error) {
-      this.status = 'Fehler beim Abruf';
+      this.status = this.days.length > 0
+        ? 'Aktualisierung fehlgeschlagen – bisherige Auswertung bleibt erhalten.'
+        : 'Fehler beim Abruf';
       this.response = error instanceof Error ? error.message : String(error);
     } finally { this.loading = false; }
   }
