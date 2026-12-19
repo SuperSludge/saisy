@@ -22,5 +22,5 @@ export interface Tariff {
   readonly validFromTime: string | null;
   readonly validToTime: string | null;
   /** Null means all lifts in this ski area; otherwise every ride must match. */
-  readonly coveredLiftIds: readonly string[] | null;
+  readonly coveredLiftNames: readonly string[] | null;
 }
