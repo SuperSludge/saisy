@@ -25,8 +25,8 @@ function dateIsValid(day: string, tariff: Tariff): boolean {
 }
 
 function ridesFitLifts(rides: readonly LiftRide[], tariff: Tariff): boolean {
-  if (!tariff.coveredLiftIds) return true;
-  return rides.every(ride => ride.liftId !== null && tariff.coveredLiftIds!.includes(ride.liftId));
+  if (!tariff.coveredLiftNames) return true;
+  return rides.every(ride => ride.liftName !== null && tariff.coveredLiftNames!.includes(ride.liftName));
 }
 
 function ridesFitTimeWindow(rides: readonly LiftRide[], tariff: Tariff): boolean {
