@@ -72,14 +72,15 @@ function candidate(
 ): TariffCandidate {
   return {
     tariff,
-    isApplicable,
-    createQuote: (visit): TariffQuote => ({
-      tariff,
-      totalPrice: tariff.price,
-      currency: CURRENCY,
-      eligible: true,
-      reason: reason(visit)
-    })
+    calculate: (visit): TariffQuote | null => isApplicable(visit)
+      ? {
+          tariff,
+          totalPrice: tariff.price,
+          currency: CURRENCY,
+          eligible: true,
+          reason: reason(visit)
+        }
+      : null
   };
 }
 
