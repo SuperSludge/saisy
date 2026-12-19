@@ -1,4 +1,5 @@
-import { parseDayDetails, parseOverview, toSkiDay, type ParsedAxessDay } from '../../../src/core/axess/axess-parser';
+import { parseDayDetails, parseOverview, type AxessDay } from '../../../src/core/axess/axess-parser';
+import type { LiftRide } from '../../../src/core/models/lift-ride';
 
 interface Env { FRONTEND_ORIGIN?: string; }
 const AXESS_SEARCH_URL = 'https://kv.axess-ag.at/golm/de/search.php';
@@ -57,7 +58,7 @@ async function searchByWtp(request: Request, headers: Record<string, string>): P
     }
 
     const uniqueDays = [...new Map(overview.map(record => [record.date, record])).values()].slice(0, MAX_DAYS_PER_REQUEST);
-    const days: ParsedAxessDay[] = await Promise.all(uniqueDays.map(async record => {
+    const days: AxessDay[] = await Promise.all(uniqueDays.map(async record => {
       try {
         const detail = await fetch(record.detailUrl, {
           headers: { Accept: 'text/html', ...(cookie ? { Cookie: cookie } : {}) },
@@ -67,7 +68,7 @@ async function searchByWtp(request: Request, headers: Record<string, string>): P
         const detailHtml = await detail.text();
         const rides = parseDayDetails(detailHtml, record.date);
         if (!rides.length) return fallbackDay(record, 'no-rides-found');
-        return { ...toSkiDay(record.date, rides), detailUrl: record.detailUrl, detailStatus: 'parsed' };
+        return { date: record.date, rides, detailUrl: record.detailUrl, detailStatus: 'parsed' };
       } catch {
         return fallbackDay(record, 'fetch-failed');
       }
@@ -85,11 +86,16 @@ async function searchByWtp(request: Request, headers: Record<string, string>): P
   }
 }
 
-function fallbackDay(record: ReturnType<typeof parseOverview>[number], detailStatus: 'no-rides-found' | 'fetch-failed'): ParsedAxessDay {
+function fallbackDay(record: ReturnType<typeof parseOverview>[number], detailStatus: 'no-rides-found' | 'fetch-failed'): AxessDay {
   const timestamp = `${record.date}T${record.time.length === 5 ? record.time + ':00' : record.time}`;
-  const ride = { timestamp, liftId: record.liftId, liftName: record.liftName,
-    verticalMetres: record.verticalMetres, durationSeconds: record.durationSeconds };
-  return { ...toSkiDay(record.date, [ride]), detailUrl: record.detailUrl, detailStatus };
+  const ride: LiftRide = {
+    timestamp,
+    liftCode: record.liftCode,
+    liftName: record.liftName,
+    verticalMetres: record.verticalMetres,
+    durationSeconds: record.durationSeconds
+  };
+  return { date: record.date, rides: [ride], detailUrl: record.detailUrl, detailStatus };
 }
 
 function validateField(value: unknown, maxLength: number): string | null {
