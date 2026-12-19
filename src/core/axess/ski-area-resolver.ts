@@ -7,7 +7,8 @@ export class SkiAreaResolver {
     { prefix: 'SM', skiAreaId: 'silvretta-montafon' },
     { prefix: 'GSL', skiAreaId: 'golm' },
     { prefix: 'BRA', skiAreaId: 'brandnertal' },
-    { prefix: 'MUT', skiAreaId: 'muttersberg' }
+    { prefix: 'MUT', skiAreaId: 'muttersberg' },
+    { prefix: 'SNI', skiAreaId: 'schnifis' }
   ];
 
   resolve(liftId: string | null): string | null {
