@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
 import type { LiftRide, SkiAreaVisit, SkiDay } from '../core/models/lift-ride';
+import type { AxessDay } from '../core/axess/axess-parser';
 import { SkiTariffService } from '../core/pricing/ski-tariff.service';
 import { SkiAreaResolver } from '../core/axess/ski-area-resolver';
 import type { SkiAreaVisitResult, SkiDayResult } from '../core/pricing/ski-area-tariff-calculator';
 
-interface AxessDay extends SkiDay {
-  readonly detailStatus: 'parsed' | 'no-rides-found' | 'fetch-failed';
-}
 interface AxessProxyResponse {
   upstreamStatus?: number;
   contentType?: string | null;
@@ -303,13 +301,11 @@ export class AppComponent {
 
   private visitsFor(day: AxessDay): SkiAreaVisit[] {
     const grouped = new Map<string, LiftRide[]>();
-    for (const visit of day.visits) {
-      for (const ride of visit.rides) {
-        const skiAreaId = this.skiAreaResolver.resolve(ride.liftName) ?? 'unknown';
-        const rides = grouped.get(skiAreaId) ?? [];
-        rides.push(ride);
-        grouped.set(skiAreaId, rides);
-      }
+    for (const ride of day.rides) {
+      const skiAreaId = this.skiAreaResolver.resolve(ride.liftName) ?? 'unknown';
+      const rides = grouped.get(skiAreaId) ?? [];
+      rides.push(ride);
+      grouped.set(skiAreaId, rides);
     }
     return [...grouped.entries()].map(([skiAreaId, rides]) => ({
       skiAreaId,
