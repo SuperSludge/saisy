@@ -26,18 +26,17 @@ const PRICES = {
   point: 1.62
 } as const;
 
-// Confirmed Axess lift IDs and point values.
-// 3-MB appears in current data but its point value is not yet confirmed.
-const POINTS_BY_LIFT_ID: Readonly<Record<string, number>> = {
-  '1-TE': 10,       // Golmerbahn I – Vandans
-  '19-MT': 6,       // Golmerbahn II – Latschau
-  '5-TE-Wi': 4,     // Golmerbahn III – Matschwitz
-  '6-TE-Wi': 4,     // Rätikonbahn
-  '65-MT': 3,       // Sesselbahn Matschwitz
-  '8-TE-Wi': 3,     // Außergolmbahn
-  '9-TE-Wi': 1,     // Schlepplift Sücka
-  '66-TE-Wi': 1,    // Schlepplift Innerbach
-  '7-TE-Wi': 4      // Hüttenkopfbahn
+// Point values are matched by the exact lift name returned by Axess.
+// GSL-Matschwitz remains unresolved because its Axess name is ambiguous.
+const POINTS_BY_LIFT_NAME: Readonly<Record<string, number>> = {
+  'GSL-Vandans': 10,
+  'GSL-Latschau': 6,
+  'GSL-MAT': 4,
+  'GSL-RÄT': 4,
+  'GSL-AG': 3,
+  'GSL-SÜ': 1,
+  'GSL-SL Innerb.': 1,
+  'GSL-HKB': 4
 };
 
 function makeTariff(id: string, name: string, kind: Tariff['kind'], price: number, durationMinutes: number | null = null): Tariff {
@@ -53,7 +52,7 @@ function makeTariff(id: string, name: string, kind: Tariff['kind'], price: numbe
     durationMinutes,
     validFromTime: null,
     validToTime: null,
-    coveredLiftIds: null
+    coveredLiftNames: null
   };
 }
 
@@ -96,13 +95,13 @@ function allRidesWithinMinutes(visit: SkiAreaVisit, minutes: number): boolean {
 function pointCardQuote(visit: SkiAreaVisit): TariffQuote | null {
   if (visit.rides.length === 0) return null;
 
-  const unknownIds = visit.rides
-    .map(ride => ride.liftId)
-    .filter((id): id is string => id === null || POINTS_BY_LIFT_ID[id] === undefined);
+  const unknownNames = visit.rides
+    .map(ride => ride.liftName)
+    .filter((name): name is string => name === null || POINTS_BY_LIFT_NAME[name] === undefined);
 
-  if (unknownIds.length > 0) return null;
+  if (unknownNames.length > 0) return null;
 
-  const points = visit.rides.reduce((sum, ride) => sum + POINTS_BY_LIFT_ID[ride.liftId!], 0);
+  const points = visit.rides.reduce((sum, ride) => sum + POINTS_BY_LIFT_NAME[ride.liftName!], 0);
   const totalPrice = points * PRICES.point;
   const tariff = makeTariff(
     'points-card',
