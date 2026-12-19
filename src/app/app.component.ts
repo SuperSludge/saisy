@@ -49,13 +49,22 @@ interface PricedVisit {
           <h3>{{ days.length }} Skitage gefunden</h3>
           <p class="hint">Aus {{ overviewRecordCount }} Axess-Übersichtszeilen ermittelt.</p>
           @if (truncated) { <p class="hint">Anzeige auf 120 Skitage begrenzt.</p> }
+          <article class="season-dashboard">
+            <h3>Saisonkosten</h3>
+            <p class="season-total">{{ formatPrice(seasonTotal, 'EUR') }}</p>
+            <p class="hint">Summe aller vollständig berechenbaren Skitage · {{ fullyPricedDayCount }} von {{ days.length }} Tagen</p>
+            @if (unpricedDayCount > 0) {
+              <p class="hint">{{ unpricedDayCount }} Skitage sind noch nicht vollständig berechenbar und daher nicht in der Summe enthalten.</p>
+            }
+          </article>
+          <h3>Kosten nach Skitag</h3>
           @for (day of days; track day.date) {
             <article class="day-result">
               <h3>{{ formatDate(day.date) }}</h3>
               @if (dayResultFor(day).totalPrice !== null) {
-                <p><strong>Gesamtkosten: {{ formatPrice(dayResultFor(day).totalPrice!, 'EUR') }}</strong></p>
+                <p><strong>Tagessumme: {{ formatPrice(dayResultFor(day).totalPrice!, 'EUR') }}</strong></p>
               } @else {
-                <p class="hint">Gesamtkosten nicht vollständig berechenbar (mindestens ein Skigebiet ohne Tarif).</p>
+                <p class="hint">Tagessumme nicht vollständig berechenbar.</p>
               }
               @if (day.detailStatus !== 'parsed') {
                 <p class="hint">Detailseite nicht auswertbar – vorläufiger Wert aus der Übersicht. Preisberechnung daher nur vorläufig.</p>
@@ -64,7 +73,10 @@ interface PricedVisit {
                 <h4>{{ areaName(visit.skiAreaId) }}</h4>
                 <p>{{ visit.rides.length }} erfasste Axess-Einträge</p>
                 @if (visit.pricing.cheapest; as best) {
-                  <p><strong>Günstigster Tarif: {{ best.tariff.name }} · {{ formatPrice(best.totalPrice, best.currency) }}</strong></p>
+                  <div class="ride-result">
+                    <span>{{ best.tariff.name }}</span>
+                    <strong>{{ formatPrice(best.totalPrice, best.currency) }}</strong>
+                  </div>
                 } @else {
                   <p class="hint">Für dieses Skigebiet ist kein berechenbarer Tarif hinterlegt.</p>
                 }
@@ -169,6 +181,21 @@ export class AppComponent {
       case 'unknown': return 'Unbekanntes Skigebiet';
       default: return skiAreaId;
     }
+  }
+
+  get fullyPricedDayCount(): number {
+    return this.days.filter(day => this.dayResultFor(day).totalPrice !== null).length;
+  }
+
+  get unpricedDayCount(): number {
+    return this.days.length - this.fullyPricedDayCount;
+  }
+
+  get seasonTotal(): number {
+    return this.days.reduce((sum, day) => {
+      const total = this.dayResultFor(day).totalPrice;
+      return total === null ? sum : sum + total;
+    }, 0);
   }
 
   formatPrice(price: number, currency: string): string {
