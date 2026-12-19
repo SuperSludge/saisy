@@ -27,11 +27,12 @@ const PRICES = {
 } as const;
 
 // Point values are matched by the exact lift name returned by Axess.
-// GSL-Matschwitz remains unresolved because its Axess name is ambiguous.
+// The Axess codes for GSL-Matschwitz are not used; their direction mapping is still to be checked.
 const POINTS_BY_LIFT_NAME: Readonly<Record<string, number>> = {
   'GSL-Vandans': 10,
   'GSL-Latschau': 6,
-  'GSL-MAT': 4,
+  'GSL-MAT': 3,
+  'GSL-Matschwitz': 4,
   'GSL-RÄT': 4,
   'GSL-AG': 3,
   'GSL-SÜ': 1,
