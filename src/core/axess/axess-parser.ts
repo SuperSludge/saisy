@@ -3,7 +3,7 @@ import type { LiftRide, SkiDay, SkiAreaVisit } from '../models/lift-ride';
 export interface AxessOverviewRecord {
   readonly date: string;
   readonly detailUrl: string;
-  readonly liftId: string | null;
+  readonly liftCode: string | null;
   readonly liftName: string;
   readonly time: string;
   readonly verticalMetres: number | null;
@@ -55,9 +55,9 @@ function durationFrom(value: string): number | null {
   return match[3] ? Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]) : Number(match[1]) * 60 + Number(match[2]);
 }
 
-function liftParts(value: string): { id: string | null; name: string } {
+function liftParts(value: string): { code: string | null; name: string } {
   const match = value.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
-  return { id: match?.[2] ?? null, name: (match?.[1] ?? value).trim() };
+  return { code: match?.[2] ?? null, name: (match?.[1] ?? value).trim() };
 }
 
 function rideFromCells(cells: string[], date: string, indexes: { lift: number; time: number; vertical: number; duration: number }): LiftRide | null {
@@ -67,7 +67,7 @@ function rideFromCells(cells: string[], date: string, indexes: { lift: number; t
   const parts = liftParts(lift);
   return {
     timestamp: `${date}T${time.length === 5 ? time + ':00' : time}`,
-    liftId: parts.id,
+    liftCode: parts.code,
     liftName: parts.name || lift,
     verticalMetres: numberFrom(cells[indexes.vertical] ?? ''),
     durationSeconds: durationFrom(cells[indexes.duration] ?? '')
@@ -89,7 +89,7 @@ export function parseOverview(html: string, baseUrl: string): readonly AxessOver
     records.push({
       date,
       detailUrl: new URL(href.replace(/&amp;/g, '&'), baseUrl).toString(),
-      liftId: lift.id,
+      liftCode: lift.code,
       liftName: lift.name,
       time,
       verticalMetres: numberFrom(cells[4]),
