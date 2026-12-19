@@ -1,4 +1,4 @@
-/** Resolves Axess lift identifiers to the ski area they belong to. */
+/** Resolves Axess lift names to the ski area they belong to. */
 export class SkiAreaResolver {
   private readonly prefixes: ReadonlyArray<{
     readonly prefix: string;
@@ -11,10 +11,10 @@ export class SkiAreaResolver {
     { prefix: 'SNI', skiAreaId: 'schnifis' }
   ];
 
-  resolve(liftId: string | null): string | null {
-    if (!liftId) return null;
+  resolve(liftName: string | null): string | null {
+    if (!liftName) return null;
 
-    const normalized = liftId.trim().toUpperCase();
+    const normalized = liftName.trim().toUpperCase();
     const match = this.prefixes.find(({ prefix }) =>
       normalized === prefix || normalized.startsWith(`${prefix}-`) || normalized.startsWith(`${prefix} `)
     );
