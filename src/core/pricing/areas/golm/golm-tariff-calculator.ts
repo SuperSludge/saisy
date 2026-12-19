@@ -26,8 +26,8 @@ const PRICES = {
   point: 1.62
 } as const;
 
-// Point values are matched by the exact lift name returned by Axess.
-// The Axess codes for GSL-Matschwitz are not used; their direction mapping is still to be checked.
+// Lift names identify the lift; TE/BE in the Axess code identifies direction.
+// The leading numeric code and suffixes such as "Wi" are intentionally ignored.
 const POINTS_BY_LIFT_NAME: Readonly<Record<string, number>> = {
   'GSL-Vandans': 10,
   'GSL-Latschau': 6,
@@ -39,6 +39,27 @@ const POINTS_BY_LIFT_NAME: Readonly<Record<string, number>> = {
   'GSL-SL Innerb.': 1,
   'GSL-HKB': 4
 };
+
+// Direction-specific values take precedence over the lift-name defaults.
+const POINTS_BY_LIFT_AND_DIRECTION: Readonly<Record<string, Readonly<Partial<Record<'TE' | 'BE', number>>>>> = {
+  'GSL-Grüneck': { BE: 10 }
+};
+
+function liftDirection(liftCode: string | null): 'TE' | 'BE' | null {
+  const match = liftCode?.match(/(?:^|-)(TE|BE)(?:-|$)/);
+  return match ? match[1] as 'TE' | 'BE' : null;
+}
+
+function pointsForRide(ride: LiftRide): number | null {
+  if (!ride.liftName) return null;
+
+  const direction = liftDirection(ride.liftCode);
+  const directionalPoints = direction
+    ? POINTS_BY_LIFT_AND_DIRECTION[ride.liftName]?.[direction]
+    : undefined;
+
+  return directionalPoints ?? POINTS_BY_LIFT_NAME[ride.liftName] ?? null;
+}
 
 function makeTariff(id: string, name: string, kind: Tariff['kind'], price: number, durationMinutes: number | null = null): Tariff {
   return {
@@ -96,13 +117,10 @@ function allRidesWithinMinutes(visit: SkiAreaVisit, minutes: number): boolean {
 function pointCardQuote(visit: SkiAreaVisit): TariffQuote | null {
   if (visit.rides.length === 0) return null;
 
-  const unknownNames = visit.rides
-    .map(ride => ride.liftName)
-    .filter((name): name is string => name === null || POINTS_BY_LIFT_NAME[name] === undefined);
+  const ridePoints = visit.rides.map(pointsForRide);
+  if (ridePoints.some(points => points === null)) return null;
 
-  if (unknownNames.length > 0) return null;
-
-  const points = visit.rides.reduce((sum, ride) => sum + POINTS_BY_LIFT_NAME[ride.liftName!], 0);
+  const points = ridePoints.reduce((sum, value) => sum + (value ?? 0), 0);
   const totalPrice = points * PRICES.point;
   const tariff = makeTariff(
     'points-card',
