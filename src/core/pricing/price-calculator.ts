@@ -87,27 +87,23 @@ export function cheapestVisitPrice(quotes: readonly TariffQuote[]): TariffQuote 
     .sort((a, b) => a.totalPrice - b.totalPrice)[0] ?? null;
 }
 
-/** A tariff with its own visit-specific applicability rule. */
+/** A tariff candidate calculates its effective price for one concrete visit. */
 export interface TariffCandidate {
   readonly tariff: Tariff;
-  isApplicable(visit: SkiAreaVisit): boolean;
-  createQuote(visit: SkiAreaVisit): TariffQuote;
+  calculate(visit: SkiAreaVisit): TariffQuote | null;
 }
 
 /**
- * Checks tariff candidates from cheapest to most expensive and returns the
- * first tariff that covers the complete visit. Tariffs are never combined.
+ * Calculates all candidates, discards inapplicable tariffs, then selects the
+ * cheapest effective quote. Tariffs are never combined.
  */
 export function cheapestApplicableTariff(
   visit: SkiAreaVisit,
   candidates: readonly TariffCandidate[]
 ): TariffQuote | null {
-  const ordered = [...candidates].sort((a, b) => a.tariff.price - b.tariff.price);
-  for (const candidate of ordered) {
-    if (candidate.isApplicable(visit)) {
-      return candidate.createQuote(visit);
-    }
-  }
-  return null;
+  return candidates
+    .map(candidate => candidate.calculate(visit))
+    .filter((quote): quote is TariffQuote => quote !== null && quote.eligible)
+    .sort((a, b) => a.totalPrice - b.totalPrice)[0] ?? null;
 }
 
