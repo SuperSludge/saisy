@@ -28,10 +28,7 @@ const PRICES = {
   feederThreeOrMoreRides: 32.50
 } as const;
 
-// Exact Axess identifiers/names only; no fuzzy name matching.
-// Dorfbahn and Panoramabahn have confirmed IDs. Palüdb is currently matched
-// by its confirmed exact Axess lift name because its liftId is not confirmed.
-const FEEDER_LIFT_IDS = new Set(['180-TE', '184-TE']);
+// Exact Axess lift names only; no fuzzy matching.
 const FEEDER_LIFT_NAMES = new Set([
   'BRA-Palüdb',
   'BRA-Dorfbahn',
@@ -61,7 +58,7 @@ function makeTariff(id: string, name: string, kind: Tariff['kind'], price: numbe
     durationMinutes,
     validFromTime: null,
     validToTime: null,
-    coveredLiftIds: null
+    coveredLiftNames: null
   };
 }
 
@@ -85,8 +82,7 @@ function candidate(
 }
 
 function isFeederRide(ride: LiftRide): boolean {
-  return (ride.liftId !== null && FEEDER_LIFT_IDS.has(ride.liftId)) ||
-    (ride.liftName !== null && FEEDER_LIFT_NAMES.has(ride.liftName));
+  return ride.liftName !== null && FEEDER_LIFT_NAMES.has(ride.liftName);
 }
 
 function allRidesWithinMinutes(visit: SkiAreaVisit, minutes: number): boolean {
