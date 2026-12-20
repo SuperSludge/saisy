@@ -155,6 +155,14 @@ interface AxessCacheEntry {
           <li>Höhenmeter und Fahrtdauer aus Axess werden nicht als Preisgrundlage verwendet. Entscheidend sind je nach Skigebiet Anzahl, Liftname und Zeitstempel der Einträge.</li>
         </ul>
 
+        <h2>Silvretta Bielerhöhe</h2>
+        <div class="ride-result"><span>Skitourenkarte (Vermuntbahn, Tunnelbus, einmal Schlepplift)</span><strong>45,80 €</strong></div>
+        <div class="ride-result"><span>Silvretta-Tageskarte (inkl. Schlepplift ganztägig)</span><strong>53,50 €</strong></div>
+        <div class="ride-result"><span>Schlepplift-Tageskarte Silvrettasee</span><strong>31,00 €</strong></div>
+        <div class="ride-result"><span>Schlepplift-Nachmittagskarte ab 13:00</span><strong>19,80 €</strong></div>
+        <p>Der Rechner ordnet Axess-Einträge anhand der Liftbezeichnungen zu. Vermuntbahn plus genau ein Schlepplift-Eintrag ergibt die Skitourenkarte. Bei mehreren Schlepplift-Einträgen wird die Silvretta-Tageskarte angesetzt. Ausschließlich Schlepplift-Einträge werden mit Tages- und Nachmittagskarte verglichen.</p>
+        <p class="hint">Preise gemäß Wintertarif 2025/26. Der Tunnelbus wird nicht als Axess-Liftfahrt erfasst.</p>
+
         <h2>Silvretta Montafon</h2>
         <p>Axess bildet dort nicht jede Liftfahrt ab. Deshalb wird nicht nach Liftanzahl oder Punkten gerechnet, sondern mit Modellpreisen und Zeitstempeln.</p>
         <div class="ride-result"><span>Tageskarte (Modellpreis)</span><strong>75,60 €</strong></div>
@@ -205,7 +213,7 @@ interface AxessCacheEntry {
           <li>Unbekannte Skigebiets- oder Liftzuordnungen werden nicht geraten.</li>
           <li>Für Golm kann die Punktekarte nicht berechnet werden, sobald ein Liftname unbekannt ist. Andere Tarifoptionen bleiben davon unberührt.</li>
           <li>Für Schnifis führen unbekannte Liftbezeichnungen dazu, dass der Besuch als nicht unterstützt ausgewiesen wird.</li>
-          <li>Kristberg, Gurtis und Bazora haben derzeit keinen aktiven Besuchsrechner. Für Silvretta-Bielerhöhe sind zwar Liftpreise katalogisiert, aber kein eigener Besuchsrechner aktiv.</li>
+          <li>Kristberg, Gurtis und Bazora haben derzeit keinen aktiven Besuchsrechner.</li>
           <li>Alle Beträge sind Euro. Modellwerte und geschätzte Zeiträume sind keine Abrechnung eines tatsächlich gekauften Tickets.</li>
         </ul>
       </details>
