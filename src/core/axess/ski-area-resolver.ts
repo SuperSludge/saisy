@@ -6,6 +6,7 @@ export class SkiAreaResolver {
   }> = [
     { prefix: 'SM', skiAreaId: 'silvretta-montafon' },
     { prefix: 'GSL', skiAreaId: 'golm' },
+    { prefix: 'GAR', skiAreaId: 'gargellen' },
     { prefix: 'BRA', skiAreaId: 'brandnertal' },
     { prefix: 'MUT', skiAreaId: 'muttersberg' },
     { prefix: 'SNI', skiAreaId: 'schnifis' }
