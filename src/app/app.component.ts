@@ -68,6 +68,17 @@ interface AxessCacheEntry {
       <section class="results-section">
         <h2>Ergebnis</h2>
         <p>{{ status }}</p>
+        @if (errorMessage) {
+          <div class="error-panel" role="alert">
+            <strong>{{ errorMessage }}</strong>
+            @if (response) {
+              <details>
+                <summary>Technische Details</summary>
+                <pre>{{ response }}</pre>
+              </details>
+            }
+          </div>
+        }
         @if (fetchedAt) {
           <p class="hint">{{ dataSource === 'cache' ? 'Aus lokalem Cache geladen' : 'Zuletzt direkt von Axess geladen' }} · {{ formatFetchedAt(fetchedAt) }}</p>
         }
@@ -131,7 +142,6 @@ interface AxessCacheEntry {
             }
           </div>
         }
-        @if (response) { <pre>{{ response }}</pre> }
       </section>
       <details class="tariff-details">
         <summary>Tarifmodell und Berechnungsgrundlagen</summary>
@@ -222,6 +232,7 @@ export class AppComponent {
   status = 'Noch keine Anfrage durchgeführt.';
   details = '';
   response = '';
+  errorMessage = '';
   private readonly skiAreaResolver = new SkiAreaResolver();
 
   constructor(private readonly tariffService: SkiTariffService) {
@@ -380,7 +391,9 @@ export class AppComponent {
     const parts = this.wtpCombined.trim().split(/[-–—/|\\s]+/).filter(Boolean);
     if (parts.length !== 3 || parts[0].length > 8 || parts[1].length > 3 || parts[2].length > 3) {
       this.status = 'WTP-Nummer ungültig';
-      this.details = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
+      this.errorMessage = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
+      this.response = '';
+      this.details = this.errorMessage;
       return;
     }
 
@@ -388,7 +401,8 @@ export class AppComponent {
     if (cached) {
       this.applyCache(cached, 'cache');
       this.saveSuccessfulWtp(parts);
-      this.status = 'Auswertung aus lokalem Cache geladen.';
+      this.status = `Auswertung aus lokalem Cache geladen · ${this.days.length} Skitage · ${this.days.reduce((sum, day) => sum + day.rides.length, 0)} Fahrten`;
+      this.errorMessage = '';
       return;
     }
     await this.requestAxess(parts);
@@ -474,13 +488,19 @@ export class AppComponent {
     this.status = 'Suche bei Axess läuft ...';
     this.details = '';
     this.response = '';
+    this.errorMessage = '';
     try {
       const result = await fetch(`${this.workerUrl}/api/axess/golm/search`, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ chipId: wtpParts[0], chipIdCrc: wtpParts[1], acceptId: wtpParts[2] })
       });
-      const payload = await result.json() as AxessProxyResponse;
+      let payload: AxessProxyResponse;
+      try {
+        payload = await result.json() as AxessProxyResponse;
+      } catch {
+        throw new Error(`Backend lieferte keine gültige JSON-Antwort (HTTP ${result.status}, Content-Type: ${result.headers.get('content-type') ?? 'unbekannt'}).`);
+      }
       if (!result.ok) throw new Error(payload.error ?? `Backend HTTP ${result.status}`);
       if (!Array.isArray(payload.days)) throw new Error(payload.error ?? 'Keine Skitage vom Backend erhalten.');
       const cacheEntry: AxessCacheEntry = {
@@ -492,15 +512,24 @@ export class AppComponent {
       this.writeCache(wtpParts, cacheEntry);
       this.applyCache(cacheEntry, 'axess');
       this.saveSuccessfulWtp(wtpParts);
-      this.status = `Axess erfolgreich gelesen · HTTP ${payload.upstreamStatus ?? 'unbekannt'}`;
+      const rideCount = this.days.reduce((sum, day) => sum + day.rides.length, 0);
+      this.status = `Axess erfolgreich gelesen · HTTP ${payload.upstreamStatus ?? 'unbekannt'} · ${this.days.length} Skitage · ${rideCount} Fahrten`;
+      this.errorMessage = this.days.length === 0
+        ? 'Axess hat geantwortet, aber keine Skitage geliefert.'
+        : '';
       if (!this.days.some(day => day.detailStatus === 'parsed')) {
         this.response = payload.error ?? 'Die Detailseiten konnten noch nicht anhand ihrer Tabellenstruktur ausgewertet werden.';
       }
     } catch (error) {
+      const technicalMessage = error instanceof Error ? error.message : String(error);
       this.status = this.days.length > 0
         ? 'Aktualisierung fehlgeschlagen – bisherige Auswertung bleibt erhalten.'
-        : 'Fehler beim Abruf';
-      this.response = error instanceof Error ? error.message : String(error);
+        : 'Abruf fehlgeschlagen';
+      this.errorMessage = this.days.length > 0
+        ? 'Die Aktualisierung ist fehlgeschlagen. Die zuletzt geladene Auswertung wird weiterhin angezeigt.'
+        : 'Die Auswertung konnte nicht geladen werden. Bitte prüfe die Verbindung und versuche es erneut.';
+      this.response = technicalMessage;
+      console.error('Saisy: Axess request failed', error);
     } finally { this.loading = false; }
   }
 }
