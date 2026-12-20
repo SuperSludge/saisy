@@ -5,6 +5,7 @@ export class SkiAreaResolver {
     readonly skiAreaId: string;
   }> = [
     { prefix: 'SM', skiAreaId: 'silvretta-montafon' },
+    { prefix: 'VIW', skiAreaId: 'silvretta-bielerhoehe' },
     { prefix: 'GSL', skiAreaId: 'golm' },
     { prefix: 'GAR', skiAreaId: 'gargellen' },
     { prefix: 'BRA', skiAreaId: 'brandnertal' },
