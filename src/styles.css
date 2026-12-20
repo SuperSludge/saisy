@@ -230,3 +230,31 @@ pre {
     font-size: 14px;
   }
 }
+
+.error-panel {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.error-panel details {
+  margin-top: 8px;
+  color: #7f1d1d;
+}
+
+.error-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.error-panel pre {
+  padding: 10px;
+  border-radius: 6px;
+  background: #fff;
+  color: #7f1d1d;
+}
