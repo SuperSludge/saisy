@@ -355,6 +355,7 @@ export class AppComponent {
   areaName(skiAreaId: string): string {
     switch (skiAreaId) {
       case 'silvretta-montafon': return 'Silvretta Montafon';
+      case 'silvretta-bielerhoehe': return 'Silvretta Bielerhöhe';
       case 'golm': return 'Golm';
       case 'gargellen': return 'Gargellen';
       case 'brandnertal': return 'Brandnertal';
