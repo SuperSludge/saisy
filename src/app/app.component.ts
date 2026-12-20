@@ -412,7 +412,9 @@ export class AppComponent {
     const parts = this.wtpCombined.trim().split(/[-–—/|\\s]+/).filter(Boolean);
     if (parts.length !== 3 || parts[0].length > 8 || parts[1].length > 3 || parts[2].length > 3) {
       this.status = 'WTP-Nummer ungültig';
-      this.details = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
+      this.errorMessage = 'Bitte die drei Teile in der Reihenfolge 8 – 3 – 3 Zeichen eingeben und mit Bindestrichen, Leerzeichen oder Schrägstrichen trennen.';
+      this.response = '';
+      this.details = this.errorMessage;
       return;
     }
     await this.requestAxess(parts);
@@ -514,11 +516,17 @@ export class AppComponent {
       this.saveSuccessfulWtp(wtpParts);
       const rideCount = this.days.reduce((sum, day) => sum + day.rides.length, 0);
       this.status = `Axess erfolgreich gelesen · HTTP ${payload.upstreamStatus ?? 'unbekannt'} · ${this.days.length} Skitage · ${rideCount} Fahrten`;
-      this.errorMessage = this.days.length === 0
-        ? 'Axess hat geantwortet, aber keine Skitage geliefert.'
-        : '';
-      if (!this.days.some(day => day.detailStatus === 'parsed')) {
-        this.response = payload.error ?? 'Die Detailseiten konnten noch nicht anhand ihrer Tabellenstruktur ausgewertet werden.';
+      const parsedDays = this.days.filter(day => day.detailStatus === 'parsed').length;
+      const failedDetailDays = this.days.filter(day => day.detailStatus === 'fetch-failed').length;
+      if (this.days.length === 0) {
+        this.errorMessage = 'Axess hat geantwortet, aber keine Skitage geliefert.';
+      } else if (parsedDays === 0) {
+        this.errorMessage = 'Die Skitage wurden erkannt, aber keine Detailseite konnte vollständig ausgewertet werden.';
+      } else if (failedDetailDays > 0) {
+        this.errorMessage = `${failedDetailDays} von ${this.days.length} Tagesdetailseiten konnten nicht geladen werden. Die Auswertung kann an diesen Tagen unvollständig sein.`;
+      }
+      if (this.errorMessage) {
+        this.response = payload.error ?? this.errorMessage;
       }
     } catch (error) {
       const technicalMessage = error instanceof Error ? error.message : String(error);
