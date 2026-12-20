@@ -13,12 +13,7 @@ const skiArea = {
   currency: CURRENCY
 };
 
-const PRICES = {
-  skiTouring: 45.80,
-  day: 53.50,
-  dragLiftDay: 31.00,
-  dragLiftAfternoon: 19.80
-} as const;
+const SKI_TOURING_PRICE = 45.80;
 
 function makeTariff(id: string, name: string, kind: Tariff['kind'], price: number): Tariff {
   return {
@@ -44,13 +39,14 @@ function liftType(ride: LiftRide): 'vermuntbahn' | 'drag-lift' | 'unknown' {
   return 'unknown';
 }
 
-function clockMinutes(ride: LiftRide): number | null {
-  const match = ride.timestamp.match(/T(\\d{2}):(\\d{2})/);
-  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
-}
-
-function quote(tariff: Tariff, reason: string): TariffQuote {
-  return { tariff, totalPrice: tariff.price, currency: CURRENCY, eligible: true, reason };
+function quote(tariff: Tariff): TariffQuote {
+  return {
+    tariff,
+    totalPrice: tariff.price,
+    currency: CURRENCY,
+    eligible: true,
+    reason: 'Vermuntbahn und genau eine erfasste Fahrt mit dem Schlepplift Silvrettasee.'
+  };
 }
 
 @Injectable()
@@ -61,45 +57,28 @@ export class SilvrettaBielerhoeheTariffCalculator implements SkiAreaTariffCalcul
     const rides = visit.rides;
     const vermuntbahnRides = rides.filter(ride => liftType(ride) === 'vermuntbahn').length;
     const dragLiftRides = rides.filter(ride => liftType(ride) === 'drag-lift').length;
-    const quotes: TariffQuote[] = [];
+    const unknownRides = rides.length - vermuntbahnRides - dragLiftRides;
 
-    // 2025/26 ski-touring ticket: Vermuntbahn + tunnel bus + one drag-lift ride.
-    // The Axess record contains the Vermuntbahn and drag-lift accesses; the bus
-    // transfer is not represented as a lift ride.
-    if (vermuntbahnRides > 0 && dragLiftRides === 1) {
-      const tariff = makeTariff('ski-touring', 'Silvretta Bielerhöhe – Skitourenkarte', 'day', PRICES.skiTouring);
-      quotes.push(quote(tariff, 'Vermuntbahn und genau eine erfasste Fahrt mit dem Schlepplift Silvrettasee.'));
-    }
+    // 2025/26 ski-touring ticket covers the Vermuntbahn, tunnel bus and
+    // exactly one ride on the Silvrettasee drag lift.
+    const eligible =
+      rides.length > 0 &&
+      unknownRides === 0 &&
+      vermuntbahnRides > 0 &&
+      dragLiftRides === 1;
 
-    if (vermuntbahnRides > 0 && dragLiftRides > 1) {
-      const tariff = makeTariff('day', 'Silvretta Bielerhöhe – Tageskarte', 'day', PRICES.day);
-      quotes.push(quote(tariff, 'Vermuntbahn und mehrere erfasste Fahrten mit dem Schlepplift; Tageskarte.'));
-    }
-
-    if (vermuntbahnRides === 0 && dragLiftRides > 0) {
-      const firstRide = [...rides]
-        .filter(ride => liftType(ride) === 'drag-lift')
-        .map(clockMinutes);
-      if (firstRide.every(value => value !== null)) {
-        const firstTime = Math.min(...firstRide as number[]);
-        if (firstTime >= 13 * 60) {
-          const tariff = makeTariff('drag-lift-afternoon', 'Silvrettasee – Schlepplift-Nachmittagskarte ab 13:00', 'half-day', PRICES.dragLiftAfternoon);
-          quotes.push(quote(tariff, 'Nur Schlepplift-Zugänge; erster erfasster Zugang ab 13:00.'));
-        }
-      }
-      const tariff = makeTariff('drag-lift-day', 'Silvrettasee – Schlepplift-Tageskarte', 'day', PRICES.dragLiftDay);
-      quotes.push(quote(tariff, 'Nur Zugänge zum Schlepplift Silvrettasee.'));
-    }
-
-    const cheapest = quotes.reduce<TariffQuote | null>(
-      (best, current) => !best || current.totalPrice < best.totalPrice ? current : best,
-      null
+    const tariff = makeTariff(
+      'ski-touring',
+      'Silvretta Bielerhöhe – Skitourenkarte',
+      'day',
+      SKI_TOURING_PRICE
     );
+    const cheapest = eligible ? quote(tariff) : null;
 
     return {
       skiAreaId: this.skiAreaId,
       supported: true,
-      quotes,
+      quotes: cheapest ? [cheapest] : [],
       cheapest
     };
   }
