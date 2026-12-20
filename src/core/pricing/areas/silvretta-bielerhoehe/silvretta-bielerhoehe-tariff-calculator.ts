@@ -39,13 +39,20 @@ function liftType(ride: LiftRide): 'vermuntbahn' | 'drag-lift' | 'unknown' {
   return 'unknown';
 }
 
-function quote(tariff: Tariff): TariffQuote {
+function liftDirection(ride: LiftRide): 'TE' | 'BE' | null {
+  const match = ride.liftCode?.match(/(?:^|-)(TE|BE)(?:-|$)/);
+  return match ? match[1] as 'TE' | 'BE' : null;
+}
+
+function quote(tariff: Tariff, hasDragLiftRide: boolean): TariffQuote {
   return {
     tariff,
     totalPrice: tariff.price,
     currency: CURRENCY,
     eligible: true,
-    reason: 'Vermuntbahn und genau eine erfasste Fahrt mit dem Schlepplift Silvrettasee.'
+    reason: hasDragLiftRide
+      ? 'Vermuntbahn, Tunnelbus und eine optionale Fahrt mit dem Schlepplift Silvrettasee.'
+      : 'Vermuntbahn und Tunnelbus; der Schlepplift Silvrettasee ist optional.'
   };
 }
 
@@ -58,14 +65,21 @@ export class SilvrettaBielerhoeheTariffCalculator implements SkiAreaTariffCalcul
     const vermuntbahnRides = rides.filter(ride => liftType(ride) === 'vermuntbahn').length;
     const dragLiftRides = rides.filter(ride => liftType(ride) === 'drag-lift').length;
     const unknownRides = rides.length - vermuntbahnRides - dragLiftRides;
+    const vermuntbahnDirections = new Set(
+      rides
+        .filter(ride => liftType(ride) === 'vermuntbahn')
+        .map(liftDirection)
+        .filter((direction): direction is 'TE' | 'BE' => direction !== null)
+    );
 
-    // 2025/26 ski-touring ticket covers the Vermuntbahn, tunnel bus and
-    // exactly one ride on the Silvrettasee drag lift.
+    // 2025/26 ski-touring ticket covers the Vermuntbahn (up and down) and
+    // tunnel bus. One Silvrettasee drag-lift ride is optional.
     const eligible =
       rides.length > 0 &&
       unknownRides === 0 &&
-      vermuntbahnRides > 0 &&
-      dragLiftRides === 1;
+      vermuntbahnDirections.has('TE') &&
+      vermuntbahnDirections.has('BE') &&
+      dragLiftRides <= 1;
 
     const tariff = makeTariff(
       'ski-touring',
@@ -73,7 +87,7 @@ export class SilvrettaBielerhoeheTariffCalculator implements SkiAreaTariffCalcul
       'day',
       SKI_TOURING_PRICE
     );
-    const cheapest = eligible ? quote(tariff) : null;
+    const cheapest = eligible ? quote(tariff, dragLiftRides === 1) : null;
 
     return {
       skiAreaId: this.skiAreaId,
