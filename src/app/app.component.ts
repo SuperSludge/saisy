@@ -356,6 +356,7 @@ export class AppComponent {
     switch (skiAreaId) {
       case 'silvretta-montafon': return 'Silvretta Montafon';
       case 'golm': return 'Golm';
+      case 'gargellen': return 'Gargellen';
       case 'brandnertal': return 'Brandnertal';
       case 'muttersberg': return 'Muttersberg';
       case 'unknown': return 'Unbekanntes Skigebiet';
